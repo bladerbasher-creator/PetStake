@@ -29,7 +29,7 @@ Thumbs.db
 .render/
 
 # Ignore package-lock generated in root if project uses workspace packages
-package-lock.json
+/package-lock.json
 
 # Caches
 .cache/
