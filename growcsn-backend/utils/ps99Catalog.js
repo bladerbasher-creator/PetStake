@@ -1,7 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const catalogPath = path.join(
+const backendCatalogPath = path.join(__dirname, '..', 'data', 'ps99-pet-values.json');
+const frontendCatalogPath = path.join(
     __dirname,
     '..',
     '..',
@@ -10,6 +11,7 @@ const catalogPath = path.join(
     'assets',
     'ps99-pet-values.json'
 );
+const catalogPath = fs.existsSync(backendCatalogPath) ? backendCatalogPath : frontendCatalogPath;
 
 const catalogCache = new Map();
 
