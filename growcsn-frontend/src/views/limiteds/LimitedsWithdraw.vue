@@ -82,11 +82,11 @@
                 }
 
                 if (this.cashierFilterAmountMin.trim() !== '' && isNaN(this.cashierFilterAmountMin) !== true) {
-                    filtered = filtered.filter((item) => item.amount >= Math.floor(this.cashierFilterAmountMin * 1000));
+                    filtered = filtered.filter((item) => item.amount >= Math.floor(this.cashierFilterAmountMin));
                 }
 
                 if (this.cashierFilterAmountMax.trim() !== '' && isNaN(this.cashierFilterAmountMax) !== true) {
-                    filtered = filtered.filter((item) => item.amount <= Math.floor(this.cashierFilterAmountMax * 1000));
+                    filtered = filtered.filter((item) => item.amount <= Math.floor(this.cashierFilterAmountMax));
                 }
 
                 return filtered;

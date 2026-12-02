@@ -19,7 +19,7 @@
                     <div class="container-inner">
                         <img src="@/assets/img/icons/coin.svg" alt="icon" />
                         <div class="inner-value">
-                            {{ battlesFormatValue(battlesGetAmountTotal) }}
+                            {{ battlesFormatGemValue(battlesGetAmountTotal) }}
                         </div>
                     </div>
                 </div>
@@ -45,6 +45,7 @@
 <script>
     import { mapGetters } from 'vuex';
     import BattlesFilterSort from '@/components/battles/BattlesFilterSort';
+    import { getBattleGemCost } from '@/utils/battles';
 
     export default {
         name: 'BattlesHeaderOverview',
@@ -52,8 +53,8 @@
             BattlesFilterSort
         },
         methods: {
-            battlesFormatValue(value) {
-                return this.$formatAmount(value);
+            battlesFormatGemValue(value) {
+                return this.$formatGemValue(value);
             }
         },
         computed: {
@@ -61,11 +62,9 @@
                 'battlesGames'
             ]),
             battlesGetAmountTotal() {
-                let amount = 0;
-
-                for(const game of this.battlesGames) { amount = Math.floor(amount + game.amount); }
-
-                return amount;
+                return this.battlesGames.reduce((total, game) => {
+                    return total + getBattleGemCost(game.boxes);
+                }, 0);
             }
         }
     }

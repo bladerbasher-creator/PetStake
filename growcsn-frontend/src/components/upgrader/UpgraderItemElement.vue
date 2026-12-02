@@ -50,7 +50,7 @@
                 'upgraderToggleSelected'
             ]),
             upgraderFormatValue(value) {
-                return this.$formatAmount(value);
+                return this.$formatGemValue(value);
             },
             localImage(src) {
                 return ps99PetImage(src) || placeholder;

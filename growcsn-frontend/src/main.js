@@ -1,7 +1,7 @@
 import Vue from 'vue';
 import VueMeta from 'vue-meta';
 import axios from 'axios';
-import formatAmount from './formatAmount';
+import formatAmount, { formatGemValue } from './formatAmount';
 
 import App from './App.vue';
 import router from './router';
@@ -13,6 +13,7 @@ Vue.use(VueMeta);
 
 Vue.config.productionTip = false;
 Vue.prototype.$formatAmount = formatAmount;
+Vue.prototype.$formatGemValue = formatGemValue;
 
 console.log('VUE_APP_BACKEND_URL=', process.env.VUE_APP_BACKEND_URL);
 console.log('VUE_APP_SOCKET_URL=', process.env.VUE_APP_SOCKET_URL);

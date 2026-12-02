@@ -565,7 +565,17 @@ import BattlesReel from '@/components/battles/BattlesReel';
             battlesGetWheelLabel() {
                 const players = this.battlesGetJackpotBets.filter((bet) => bet !== null).length;
                 const total = this.battlesGetJackpotTotal;
-                return `${players} player${players === 1 ? '' : 's'}${total > 0 ? ` • ${this.battlesFormatValue(total)}` : ''}`;
+                const bets = this.battlesGetJackpotBets.filter((bet) => bet !== null);
+                const hasOutcomeValues = bets.length > 0 && bets.every((bet) => {
+                    return Array.isArray(bet.outcomes) &&
+                        bet.outcomes.length > 0 &&
+                        this.battlesGetBetOutcomeAmount(bet) > 0;
+                });
+                const formattedTotal = hasOutcomeValues
+                    ? this.$formatGemValue(total)
+                    : this.battlesFormatValue(total);
+
+                return `${players} player${players === 1 ? '' : 's'}${total > 0 ? ` • ${formattedTotal}` : ''}`;
             },
             battlesGetUserJackpotBet() {
                 if(this.battlesGameData.game === null || !Array.isArray(this.battlesGameData.game.bets) || !this.authUser.user) {

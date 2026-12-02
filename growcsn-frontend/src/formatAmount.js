@@ -1,14 +1,6 @@
 const formatCompactValue = (value) => value.toFixed(2).replace(/\.?0+$/, '');
 
-export default function formatAmount(rawAmount) {
-    const rawValue = Number(rawAmount);
-
-    if(Number.isFinite(rawValue) !== true) {
-        return String(rawValue);
-    }
-
-    const amount = Math.floor(rawValue / 10) / 100;
-
+const formatCompactAmount = (amount, uppercaseSuffix) => {
     if(amount === 0) {
         return '0';
     }
@@ -33,5 +25,26 @@ export default function formatAmount(rawAmount) {
         compactAmount = Math.round((amount / unit.value) * 100) / 100;
     }
 
-    return formatCompactValue(compactAmount) + unit.suffix;
+    const suffix = uppercaseSuffix ? unit.suffix.toUpperCase() : unit.suffix;
+    return formatCompactValue(compactAmount) + suffix;
+}
+
+export default function formatAmount(rawAmount) {
+    const rawValue = Number(rawAmount);
+
+    if(Number.isFinite(rawValue) !== true) {
+        return String(rawValue);
+    }
+
+    return formatCompactAmount(Math.floor(rawValue / 10) / 100, false);
+}
+
+export function formatGemValue(rawValue) {
+    const amount = Number(rawValue);
+
+    if(Number.isFinite(amount) !== true) {
+        return String(amount);
+    }
+
+    return formatCompactAmount(Math.floor(amount * 100) / 100, true);
 }

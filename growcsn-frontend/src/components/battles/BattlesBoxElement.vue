@@ -10,7 +10,7 @@
             <div class="select-price">
                 <img src="@/assets/img/icons/coin.svg" alt="icon" />
                 <div class="price-value">
-                    {{ battlesFormatValue(box.amount * 1) }}
+                    {{ battlesFormatGemValue(box.amount * 1) }}
                 </div>
             </div>
             <button v-on:click="battlesAddButton()" class="button-add">
@@ -50,8 +50,8 @@
                 'battlesRemoveSelected',
                 'battlesEmptySelected'
             ]),
-            battlesFormatValue(value) {
-                return this.$formatAmount(value);
+            battlesFormatGemValue(value) {
+                return this.$formatGemValue(value);
             },
             battlesAddButton() {
                 this.battlesAddSelected(this.box);

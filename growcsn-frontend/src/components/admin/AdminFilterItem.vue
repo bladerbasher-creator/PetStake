@@ -55,7 +55,7 @@
         },
         methods: {
             adminFormatValue(value) {
-                return this.$formatAmount(value);
+                return this.$formatGemValue(value);
             },
             adminToggleDropdown() {
                 this.adminDropdown = !this.adminDropdown;

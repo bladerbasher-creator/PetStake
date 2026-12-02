@@ -102,7 +102,7 @@
                     <span class="selected-pet-name">{{ pet.name }}</span>
                     <span v-if="upgraderSelected.length === 1" class="selected-pet-value">
                         <img src="@/assets/img/icons/coin.svg" alt="" />
-                        {{ upgraderFormatValue(pet.amountFixed) }}
+                        {{ pet.valueLabel || upgraderFormatValue(pet.amountFixed) }}
                     </span>
                 </button>
             </div>
@@ -169,7 +169,7 @@
                 'auth_update_user'
             ]),
             upgraderFormatValue(value) {
-                return this.$formatAmount(value);
+                return this.$formatGemValue(value);
             },
             upgraderValidateInput() {
                 this.upgraderAmount = sanitizeBetAmountInput(this.upgraderAmount);

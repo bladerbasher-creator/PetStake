@@ -51,7 +51,7 @@
                 'modalsSetData'
             ]),
             adminFormatValue(value) {
-                return Number(value || 0).toLocaleString('en-US');
+                return this.$formatGemValue(value);
             },
             adminRemoveButton() {
                 const data = { boxId: this.box._id };

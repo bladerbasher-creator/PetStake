@@ -121,14 +121,7 @@ export default {
             this.setCount(id, newCount);
         },
         formatValue(v) {
-            const amount = Number(v) || 0;
-            if (amount >= 1000000) {
-                return (amount / 1000000).toFixed(2).replace(/\.?0+$/, '') + 'M';
-            }
-            if (amount >= 1000) {
-                return (amount / 1000).toFixed(2).replace(/\.?0+$/, '') + 'K';
-            }
-            return amount.toLocaleString();
+            return this.$formatGemValue(v);
         },
         isAllowed(id) {
             return Array.isArray(this.generalSettings?.limited?.allowedPets) && this.generalSettings.limited.allowedPets.includes(id);

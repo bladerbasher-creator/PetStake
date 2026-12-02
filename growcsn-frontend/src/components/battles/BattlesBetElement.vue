@@ -19,7 +19,7 @@
                     <div class="info-amount">
                         <img src="@/assets/img/icons/coin.svg" alt="icon" />
                         <div class="amount-value">
-                            {{ battlesFormatValue(battlesGetOutcomeAmount * 1) }}
+                            {{ battlesFormatGemValue(battlesGetOutcomeAmount * 1) }}
                         </div>
                     </div>
                 </div>
@@ -83,8 +83,8 @@
                 'battlesSendBotSocket',
                 'battlesSendJoinSocket'
             ]),
-            battlesFormatValue(value) {
-                return this.$formatAmount(value);
+            battlesFormatGemValue(value) {
+                return this.$formatGemValue(value);
             },
             battlesGetRank(user) {
                 let rank = user.rakeback;

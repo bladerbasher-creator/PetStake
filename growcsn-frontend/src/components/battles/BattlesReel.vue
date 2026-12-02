@@ -13,7 +13,7 @@
                     <div class="info-amount" v-if="getItemAmount(item) !== null">
                         <img src="@/assets/img/icons/coin.svg" alt="icon" />
                         <div class="amount-value">
-                            {{ battlesFormatValue(getItemAmount(item) * 1) }}
+                            {{ battlesFormatGemValue(getItemAmount(item) * 1) }}
                         </div>
                     </div>
                 </div>
@@ -46,8 +46,8 @@
             'trackStyle'
         ],
         methods: {
-            battlesFormatValue(value) {
-                return this.$formatAmount(value);
+            battlesFormatGemValue(value) {
+                return this.$formatGemValue(value);
             },
             getItemName(item) {
                 if (!item) { return 'Unknown'; }

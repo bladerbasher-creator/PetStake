@@ -13,7 +13,7 @@
             <div class="cost-amount">
                 <img src="@/assets/img/icons/coin.svg" alt="icon" />
                 <div class="amount-value">
-                    {{ battlesFormatValue(battlesGetAmount) }}
+                    {{ battlesFormatGemValue(battlesGetAmount) }}
                 </div>
             </div>
         </div>
@@ -74,6 +74,7 @@
     import IconSoundOn from '@/components/icons/IconSoundOn';
     import IconSoundOff from '@/components/icons/IconSoundOff';
     import BattlesGameBoxes from '@/components/battles/BattlesGameBoxes';
+    import { getBattleGemCost } from '@/utils/battles';
 
     export default {
         name: 'BattlesHeaderGame',
@@ -91,8 +92,8 @@
                 'modalsSetData',
                 'modalsSetShow'
             ]),
-            battlesFormatValue(value) {
-                return this.$formatAmount(value);
+            battlesFormatGemValue(value) {
+                return this.$formatGemValue(value);
             },
             battlesFairButton() {
                 if(this.authUser.user === null) {
@@ -124,11 +125,9 @@
                 'battlesGameData'
             ]),
             battlesGetAmount() {
-                let amount = 0;
-
-                if(this.battlesGameData.game !== null) { amount = this.battlesGameData.game.amount; }
-
-                return amount;
+                return this.battlesGameData.game === null
+                    ? 0
+                    : getBattleGemCost(this.battlesGameData.game.boxes);
             },
             battlesGetState() {
                 let state = 'Waiting to start...';

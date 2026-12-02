@@ -49,14 +49,7 @@
                 'modalsSetShow'
             ]),
             modalFormatValue(value) {
-                const amount = Number(value) || 0;
-                if (amount >= 1000000) {
-                    return (amount / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
-                }
-                if (amount >= 1000) {
-                    return (amount / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
-                }
-                return amount.toLocaleString('en-US');
+                return this.$formatGemValue(value);
             }
         },
         computed: {

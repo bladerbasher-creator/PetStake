@@ -40,7 +40,7 @@
                 TOTAL COST
                 <img src="@/assets/img/icons/coin.svg" alt="icon" />
                 <div class="cost-value">
-                    {{ battlesFormatValue(battlesGetCost) }}
+                    {{ battlesFormatGemValue(battlesGetCost) }}
                 </div>
             </div>
         </div>
@@ -73,8 +73,8 @@
             ...mapActions([
                 'battlesSendCreateSocket'
             ]),
-            battlesFormatValue(value) {
-                return this.$formatAmount(value);
+            battlesFormatGemValue(value) {
+                return this.$formatGemValue(value);
             },
             battlesCreateButton() {
                 let boxes = [];

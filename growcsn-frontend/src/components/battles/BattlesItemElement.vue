@@ -8,7 +8,7 @@
             <div class="inner-price">
                 <img src="@/assets/img/icons/coin.svg" alt="icon" />
                 <div class="price-value">
-                    {{ unboxFormatValue(getItemAmount(item) * 1) }}
+                    {{ battlesFormatGemValue(getItemAmount(item) * 1) }}
                 </div>
             </div>
         </div>
@@ -22,8 +22,8 @@
         name: 'BattlesItemElement',
         props: ['item'],
         methods: {
-            unboxFormatValue(value) {
-                return this.$formatAmount(value);
+            battlesFormatGemValue(value) {
+                return this.$formatGemValue(value);
             },
             localImage(src) {
                 if(!src) return '';

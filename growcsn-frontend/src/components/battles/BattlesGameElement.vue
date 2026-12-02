@@ -47,13 +47,13 @@
                         <div class="inner-effective">
                             <img src="@/assets/img/icons/coin.svg" alt="icon" />
                             <div class="effective-value">
-                                {{ battlesFormatValue((game.amount - Math.floor(game.amount * game.options.funding / 100)) * 1) }}
+                                {{ battlesFormatGemValue(battlesGetEffectiveAmount) }}
                             </div>
                         </div>
                         <div v-if="game.options.funding > 0" class="inner-real">
                             <img src="@/assets/img/icons/coin.svg" alt="icon" />
                             <div class="real-value">
-                                {{ battlesFormatValue(game.amount * 1) }}
+                                {{ battlesFormatGemValue(battlesGetAmount) }}
                             </div>
                         </div>
                     </div>
@@ -105,6 +105,7 @@
     import IconGroupGradient from '@/components/icons/IconGroupGradient';
     import IconSpinner from '@/components/icons/IconSpinner';
     import BattlesGameBoxes from '@/components/battles/BattlesGameBoxes';
+    import { getBattleGemCost } from '@/utils/battles';
 
     export default {
         name: 'BattlesGameElement',
@@ -123,8 +124,8 @@
                 'notificationShow',
                 'battlesSendJoinSocket'
             ]),
-            battlesFormatValue(value) {
-                return this.$formatAmount(value);
+            battlesFormatGemValue(value) {
+                return this.$formatGemValue(value);
             },
             battlesGetRank(user) {
                 let rank = user.rakeback;
@@ -187,6 +188,13 @@
                 }
 
                 return bets;
+            },
+            battlesGetAmount() {
+                return getBattleGemCost(this.game.boxes);
+            },
+            battlesGetEffectiveAmount() {
+                const funding = Number(this.game.options.funding) || 0;
+                return this.battlesGetAmount - Math.floor(this.battlesGetAmount * funding / 100);
             },
             battlesGetBoxes() {
                 let boxes = [];

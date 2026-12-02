@@ -33,7 +33,7 @@
         ],
         methods: {
             adminFormatValue(value) {
-                return this.$formatAmount(value);
+                return this.$formatGemValue(value);
             },
             localImage(src) {
                 if(!src) return require('@/assets/img/cashier/placeholder.png');

@@ -41,11 +41,8 @@ export default {
         cashierFormatValue(value) {
             const v = Number(value || 0);
 
-            // For limited routes show human-friendly K/M suffixes (matches other item displays)
             if (this.cashierGetRouteName.includes('Limiteds')) {
-                if (v >= 1000000) return (v / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
-                if (v >= 1000) return (v / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
-                return v.toLocaleString('en-US');
+                return this.$formatGemValue(v);
             }
 
             return this.$formatAmount(v);

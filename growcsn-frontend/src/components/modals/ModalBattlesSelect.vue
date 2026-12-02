@@ -47,7 +47,7 @@
                 TOTAL COST:
                 <img src="@/assets/img/icons/coin.svg" alt="icon" />
                 <div class="cost-value">
-                    {{ battlesFormatValue(battlesGetCost) }}
+                    {{ battlesFormatGemValue(battlesGetCost) }}
                 </div>
             </div>
             <button v-on:click="modalsSetShow(null)" class="button-add">
@@ -86,8 +86,8 @@
                 'modalsSetShow',
                 'battlesSendCreateSocket'
             ]),
-            battlesFormatValue(value) {
-                return this.$formatAmount(value);
+            battlesFormatGemValue(value) {
+                return this.$formatGemValue(value);
             }
         },
         computed: {
