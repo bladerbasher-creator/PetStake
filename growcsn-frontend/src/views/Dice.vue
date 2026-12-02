@@ -31,8 +31,6 @@
                     </div>
 
                     <div class="dice-stage" v-bind:class="{ 'stage-win': lastGame && diceWon(lastGame), 'stage-miss': lastGame && !diceWon(lastGame), 'stage-rolling': rolling }">
-                        <div class="stage-orbit orbit-one"></div>
-                        <div class="stage-orbit orbit-two"></div>
                         <div class="stage-glow"></div>
                         <div class="dice-flight" v-bind:class="{ 'is-rolling': rolling }" v-on:animationend="diceAnimationEnd">
                             <div class="dice-cube" v-bind:class="[displayOutcome ? 'face-' + displayOutcome : '', { 'is-spinning': rolling }]">
@@ -536,24 +534,6 @@
             linear-gradient(180deg, rgba(3, 25, 41, .15), rgba(2, 21, 36, .55));
     }
 
-    .stage-orbit {
-        width: 270px;
-        height: 100px;
-        position: absolute;
-        top: 45%;
-        left: 50%;
-        border: 1px solid rgba(52, 126, 158, .12);
-        border-radius: 50%;
-        transform: translate(-50%, -50%) rotate(-18deg);
-    }
-
-    .orbit-two {
-        width: 340px;
-        height: 150px;
-        transform: translate(-50%, -50%) rotate(24deg);
-        border-color: rgba(0, 233, 173, .06);
-    }
-
     .stage-glow {
         width: 170px;
         height: 170px;
@@ -606,14 +586,14 @@
         position: absolute;
         display: grid;
         place-items: center;
-        border: 1px solid rgba(255, 255, 255, .98);
-        border-radius: 24px;
+        border: 1px solid rgba(144, 131, 79, .38);
+        border-radius: 20px;
         background:
-            radial-gradient(ellipse at 28% 18%, rgba(255, 255, 255, .96), transparent 42%),
-            linear-gradient(145deg, #ffffff 0%, #effbf5 48%, #c2dfd2 100%);
+            radial-gradient(ellipse at 28% 18%, rgba(255, 255, 245, .98), transparent 42%),
+            linear-gradient(145deg, #fffef2 0%, #f5f0d9 48%, #d8d0ae 100%);
         box-shadow:
-            inset 0 0 0 3px rgba(255, 255, 255, .82),
-            inset 0 -12px 18px rgba(40, 113, 87, .18),
+            inset 0 0 0 3px rgba(255, 255, 250, .88),
+            inset 0 -12px 18px rgba(112, 99, 51, .2),
             0 8px 18px rgba(0, 0, 0, .2);
         backface-visibility: hidden;
     }
@@ -622,9 +602,9 @@
         content: '';
         position: absolute;
         inset: 7px;
-        border: 1px solid rgba(255, 255, 255, .72);
-        border-radius: 17px;
-        box-shadow: inset 0 1px 3px rgba(255, 255, 255, .42);
+        border: 1px solid rgba(149, 135, 80, .24);
+        border-radius: 14px;
+        box-shadow: inset 0 1px 3px rgba(255, 255, 255, .82);
         pointer-events: none;
     }
 
@@ -657,7 +637,7 @@
         height: 17px;
         display: none;
         border-radius: 50%;
-        background: radial-gradient(circle at 32% 25%, #2e806a 0%, #0b493d 66%, #06382f 100%);
+        background: radial-gradient(circle at 32% 25%, #766f43 0%, #3b3922 60%, #1d2118 100%);
         box-shadow:
             inset 0 3px 4px rgba(0, 0, 0, .42),
             inset 0 -1px 1px rgba(255, 255, 255, .16),
