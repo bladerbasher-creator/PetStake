@@ -17,7 +17,11 @@
                 <span class="gradient-green">GAME SELECTION</span>
             </div>
             <div class="games-content">
-                <HomePlaceholderElement />
+                <router-link to="/dice" class="home-dice-card" aria-label="Play Dice">
+                    <img class="dice-card-art" src="@/assets/img/games/dice-card-art.png" alt="" />
+                    <span class="dice-card-title">DICE</span>
+                    <span class="dice-card-featured">FEATURED</span>
+                </router-link>
                 <HomePlaceholderElement />
                 <HomePlaceholderElement />
                 <HomePlaceholderElement />
@@ -161,6 +165,79 @@
         flex-wrap: wrap;
     }
 
+    .home-links .home-dice-card {
+        width: calc(25% - 18px);
+        aspect-ratio: 1.741;
+        position: relative;
+        display: block;
+        margin-right: 24px;
+        padding: 1px;
+        overflow: hidden;
+        background: linear-gradient(145deg, #42ffe2, #007d76 52%, #092438);
+        clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 25%, 100% 75%, calc(100% - 18px) 100%, 18px 100%, 0 75%, 0 25%);
+        transition: transform .3s ease;
+    }
+
+    .home-links .home-dice-card:hover {
+        transform: scale(1.03);
+    }
+
+    .home-links .dice-card-art {
+        width: calc(100% - 2px);
+        height: calc(100% - 2px);
+        position: absolute;
+        top: 1px;
+        left: 1px;
+        object-fit: cover;
+        object-position: center 47%;
+        clip-path: polygon(17px 0, calc(100% - 17px) 0, 100% 25%, 100% 75%, calc(100% - 17px) 100%, 17px 100%, 0 75%, 0 25%);
+        transition: transform .3s ease;
+    }
+
+    .home-links .home-dice-card::after {
+        content: '';
+        position: absolute;
+        inset: 1px;
+        background: linear-gradient(180deg, rgba(0, 8, 18, .45), transparent 42%, rgba(0, 8, 18, .16));
+        clip-path: polygon(17px 0, calc(100% - 17px) 0, 100% 25%, 100% 75%, calc(100% - 17px) 100%, 17px 100%, 0 75%, 0 25%);
+    }
+
+    .home-links .home-dice-card:hover .dice-card-art {
+        transform: scale(1.05);
+    }
+
+    .home-links .dice-card-title {
+        position: absolute;
+        top: 5%;
+        left: 0;
+        width: 100%;
+        z-index: 1;
+        color: #fff;
+        text-align: center;
+        font-size: clamp(20px, 2.4vw, 34px);
+        font-weight: 900;
+        letter-spacing: .08em;
+        text-shadow: 0 3px 4px rgba(0, 0, 0, .7), 0 0 18px rgba(0, 255, 194, .45);
+    }
+
+    .home-links .dice-card-featured {
+        width: 52%;
+        height: 24px;
+        position: absolute;
+        bottom: 6px;
+        left: 50%;
+        z-index: 2;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transform: translateX(-50%);
+        color: #fff;
+        background: linear-gradient(255deg, #00ffc2 0%, #00aa6d 100%);
+        clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 25%, 100% 75%, calc(100% - 8px) 100%, 8px 100%, 0 75%, 0 25%);
+        font-size: 12px;
+        font-weight: 900;
+    }
+
     .home-links .links-bottom {
         width: 100%;
         height: 86px;
@@ -253,6 +330,11 @@
             padding: 40px 15px;
         }
 
+        .home-links .home-dice-card {
+            width: calc(25% - 11.25px);
+            margin-right: 15px;
+        }
+
         .home-links .links-bottom {
             padding: 0 15px;
         }
@@ -315,12 +397,36 @@
             margin-top: 25px;
         }
 
+        .home-links .home-dice-card {
+            width: calc(50% - 7.5px);
+            margin-top: 0;
+            margin-right: 15px;
+        }
+
+        .home-links .home-dice-card:nth-child(2n) {
+            margin-right: 0;
+        }
+
+        .home-links .dice-card-featured {
+            height: 21px;
+            font-size: 10px;
+        }
+
         .home-links .links-bottom {
             display: none;
         }
     }
 
     @media only screen and (max-width: 450px) {
+
+        .home-links .dice-card-title {
+            font-size: 18px;
+        }
+
+        .home-links .dice-card-featured {
+            height: 18px;
+            font-size: 9px;
+        }
 
         .home-links .links-games::before {
             width: calc(100% - 66px);

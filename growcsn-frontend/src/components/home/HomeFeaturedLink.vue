@@ -118,26 +118,48 @@
     }
 
     a.home-featured-link.link-dice {
-        display: flex;
-        justify-content: center;
-        align-items: center;
         overflow: hidden;
-        background:
-            radial-gradient(circle at 50% 45%, rgba(0, 255, 194, .28), transparent 38%),
-            linear-gradient(145deg, #0b4660, #062138 72%);
+        background: linear-gradient(145deg, #064d49, #062138 72%);
     }
 
     a.home-featured-link.link-dice::before {
-        content: '⚄';
-        color: #b6ffe9;
-        font-size: clamp(48px, 7vw, 82px);
-        line-height: 1;
-        text-shadow: 0 0 35px rgba(0, 255, 194, .48);
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(180deg, rgba(0, 8, 18, .46), transparent 38%, rgba(0, 8, 18, .2)),
+            url('~@/assets/img/games/dice-card-art.png');
+        background-position: center, center 47%;
+        background-size: 100% 100%, cover;
+        background-repeat: no-repeat;
+        clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 25%, 100% 75%, calc(100% - 18px) 100%, 18px 100%, 0 75%, 0 25%);
         transition: transform .3s ease;
     }
 
+    a.home-featured-link.link-dice::after {
+        content: 'DICE';
+        width: 100%;
+        position: absolute;
+        top: 5%;
+        left: 0;
+        z-index: 1;
+        color: #fff;
+        text-align: center;
+        font-size: clamp(22px, 2.7vw, 34px);
+        font-weight: 900;
+        letter-spacing: .08em;
+        text-shadow: 0 3px 4px rgba(0, 0, 0, .7), 0 0 18px rgba(0, 255, 194, .4);
+    }
+
+    a.home-featured-link.link-dice .link-featured {
+        width: 48%;
+        height: 25px;
+        z-index: 2;
+        font-size: 12px;
+    }
+
     a.home-featured-link.link-dice:hover::before {
-        transform: rotate(18deg) scale(1.08);
+        transform: scale(1.05);
     }
 
     a.home-featured-link:nth-child(5n) {
