@@ -1,184 +1,194 @@
 <template>
     <section class="dice-page" aria-labelledby="dice-page-title">
-        <header class="dice-header">
-            <div>
-                <div class="eyebrow"><span class="eyebrow-dot"></span> INSTANT GAME</div>
-                <h1 id="dice-page-title">HIGH <span>ROLLERS</span></h1>
-                <p>Pick your lucky sides. Roll the dice. Take your shot.</p>
-            </div>
-            <div class="dice-stats">
-                <div class="stat-card">
-                    <span>WIN CHANCE</span>
-                    <strong>{{ diceChance }}%</strong>
+        <div class="dice-container">
+            <header class="dice-header">
+                <div>
+                    <div class="eyebrow"><span class="eyebrow-dot"></span> INSTANT GAME</div>
+                    <h1 id="dice-page-title">HIGH <span>ROLLERS</span></h1>
+                    <p>Pick your lucky sides. Roll the dice. Take your shot.</p>
                 </div>
-                <div class="stat-card">
-                    <span>WIN MULTIPLIER</span>
-                    <strong>{{ diceMultiplierText }}x</strong>
+                <div class="dice-stats">
+                    <div class="stat-card">
+                        <span>WIN CHANCE</span>
+                        <strong>{{ diceChance }}%</strong>
+                    </div>
+                    <div class="stat-card">
+                        <span>WIN MULTIPLIER</span>
+                        <strong>{{ diceMultiplierText }}x</strong>
+                    </div>
+                    <div class="stat-card stat-edge">
+                        <span>HOUSE EDGE</span>
+                        <strong>5%</strong>
+                    </div>
                 </div>
-                <div class="stat-card stat-edge">
-                    <span>HOUSE EDGE</span>
-                    <strong>5%</strong>
-                </div>
-            </div>
-        </header>
+            </header>
 
-        <div class="dice-layout">
-            <section class="dice-table">
-                <div class="table-heading">
-                    <div class="heading-label"><span class="status-light"></span> DICE TABLE</div>
-                    <span class="heading-caption">SIX SIDES. ONE ROLL.</span>
-                </div>
+            <div class="dice-layout">
+                <section class="dice-table">
+                    <div class="table-heading">
+                        <div class="heading-label"><span class="status-light"></span> DICE TABLE</div>
+                        <span class="heading-caption">SIX SIDES. ONE ROLL.</span>
+                    </div>
 
-                <div class="dice-stage" v-bind:class="{ 'stage-win': lastGame && diceWon(lastGame), 'stage-miss': lastGame && !diceWon(lastGame) }">
-                    <div class="stage-orbit orbit-one"></div>
-                    <div class="stage-orbit orbit-two"></div>
-                    <div class="stage-glow"></div>
-                    <div class="dice-cube" v-bind:class="[{ 'is-rolling': rolling }, !rolling && displayOutcome ? 'face-' + displayOutcome : '']">
-                        <div
-                            v-for="face in diceFaces"
-                            v-bind:key="face"
-                            class="dice-side"
-                            v-bind:class="'side-' + face"
-                        >
-                            <div class="pips" v-bind:class="'pips-' + face">
-                                <span v-for="pip in face" v-bind:key="pip" class="pip"></span>
+                    <div class="dice-stage" v-bind:class="{ 'stage-win': lastGame && diceWon(lastGame), 'stage-miss': lastGame && !diceWon(lastGame), 'stage-rolling': rolling }">
+                        <div class="stage-orbit orbit-one"></div>
+                        <div class="stage-orbit orbit-two"></div>
+                        <div class="stage-glow"></div>
+                        <div class="dice-flight" v-bind:class="{ 'is-rolling': rolling }" v-on:animationend="diceAnimationEnd">
+                            <div class="dice-cube" v-bind:class="[!rolling && displayOutcome ? 'face-' + displayOutcome : '', { 'is-spinning': rolling }]">
+                                <div
+                                    v-for="face in diceFaces"
+                                    v-bind:key="face"
+                                    class="dice-side"
+                                    v-bind:class="'side-' + face"
+                                >
+                                    <div class="pips" v-bind:class="'pips-' + face">
+                                        <span v-for="pip in face" v-bind:key="pip" class="pip"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stage-shadow"></div>
+                        <div class="stage-result" v-if="!rolling && lastGame">
+                            <span class="result-label">{{ diceWon(lastGame) ? 'ON THE MONEY' : 'NOT THIS TIME' }}</span>
+                            <strong>{{ lastGame.outcome }}</strong>
+                        </div>
+                        <div class="stage-prompt" v-else-if="!rolling">
+                            <span class="prompt-dot"></span>
+                            {{ lastGame ? 'READY FOR ANOTHER?' : 'PLACE A BET TO ROLL' }}
+                        </div>
+                        <div class="stage-prompt prompt-rolling" v-else>
+                            <span class="prompt-dot"></span> ROLLING
+                        </div>
+                    </div>
+
+                    <div class="result-banner" v-if="lastGame && !rolling" v-bind:class="{ 'banner-win': diceWon(lastGame), 'banner-miss': !diceWon(lastGame) }">
+                        <div class="banner-icon">{{ diceWon(lastGame) ? '✦' : '↻' }}</div>
+                        <div class="banner-copy">
+                            <strong>{{ diceWon(lastGame) ? 'NICE ROLL!' : 'THE DICE HAD OTHER PLANS' }}</strong>
+                            <span>Rolled {{ lastGame.outcome }} · You picked {{ lastGame.selectedFaces.join(', ') }}</span>
+                        </div>
+                        <div class="banner-payout">
+                            <span>{{ diceWon(lastGame) ? 'PAYOUT' : 'BET LOST' }}</span>
+                            <strong>{{ diceFormatValue(lastGame.payout) }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="history-panel">
+                        <div class="history-heading">
+                            <span>YOUR RECENT ROLLS</span>
+                            <span class="history-live" v-if="diceHistory.length">{{ diceHistory.length }} LAST</span>
+                        </div>
+                        <div class="history-list" v-if="diceHistory.length">
+                            <div
+                                v-for="(roll, index) in diceHistory"
+                                v-bind:key="roll._id || index"
+                                class="history-result"
+                                v-bind:class="{ 'history-hit': roll.won, 'history-miss': !roll.won }"
+                            >{{ roll.outcome }}</div>
+                        </div>
+                        <div class="history-empty" v-else>Your rolls will show up here.</div>
+                    </div>
+                </section>
+
+                <section class="bet-panel">
+                    <div class="bet-panel-heading">
+                        <div>
+                            <span class="panel-kicker">MAKE YOUR MOVE</span>
+                            <h2>Place your bet</h2>
+                        </div>
+                        <div class="panel-die">⚄</div>
+                    </div>
+
+                    <div class="bet-amount">
+                        <label for="dice-bet-amount">BET AMOUNT</label>
+                        <div class="amount-input">
+                            <img src="@/assets/img/icons/coin.svg" alt="" />
+                            <input
+                                id="dice-bet-amount"
+                                v-model="diceAmount"
+                                type="text"
+                                placeholder="0.00"
+                                autocomplete="off"
+                                v-bind:disabled="diceBusy"
+                                v-on:input="diceValidateAmount"
+                                v-on:change="diceFormatAmount"
+                            />
+                            <div class="amount-actions">
+                                <button type="button" v-on:click="diceSetAmount('half')" v-bind:disabled="diceBusy">½</button>
+                                <button type="button" v-on:click="diceSetAmount('double')" v-bind:disabled="diceBusy">2×</button>
+                                <button type="button" v-on:click="diceSetAmount('max')" v-bind:disabled="diceBusy">MAX</button>
                             </div>
                         </div>
                     </div>
-                    <div class="stage-shadow"></div>
-                    <div class="stage-result" v-if="!rolling && lastGame">
-                        <span class="result-label">{{ diceWon(lastGame) ? 'ON THE MONEY' : 'NOT THIS TIME' }}</span>
-                        <strong>{{ lastGame.outcome }}</strong>
-                    </div>
-                    <div class="stage-prompt" v-else-if="!rolling">
-                        <span class="prompt-dot"></span>
-                        {{ lastGame ? 'READY FOR ANOTHER?' : 'PLACE A BET TO ROLL' }}
-                    </div>
-                    <div class="stage-prompt prompt-rolling" v-else>
-                        <span class="prompt-dot"></span> ROLLING
-                    </div>
-                </div>
 
-                <div class="result-banner" v-if="lastGame && !rolling" v-bind:class="{ 'banner-win': diceWon(lastGame), 'banner-miss': !diceWon(lastGame) }">
-                    <div class="banner-icon">{{ diceWon(lastGame) ? '✦' : '↻' }}</div>
-                    <div class="banner-copy">
-                        <strong>{{ diceWon(lastGame) ? 'NICE ROLL!' : 'THE DICE HAD OTHER PLANS' }}</strong>
-                        <span>Rolled {{ lastGame.outcome }} · You picked {{ lastGame.selectedFaces.join(', ') }}</span>
-                    </div>
-                    <div class="banner-payout">
-                        <span>{{ diceWon(lastGame) ? 'PAYOUT' : 'BET LOST' }}</span>
-                        <strong>{{ diceFormatValue(lastGame.payout) }}</strong>
-                    </div>
-                </div>
-
-                <div class="history-panel">
-                    <div class="history-heading">
-                        <span>YOUR RECENT ROLLS</span>
-                        <span class="history-live" v-if="diceHistory.length">{{ diceHistory.length }} LAST</span>
-                    </div>
-                    <div class="history-list" v-if="diceHistory.length">
-                        <div
-                            v-for="(roll, index) in diceHistory"
-                            v-bind:key="roll._id || index"
-                            class="history-result"
-                            v-bind:class="{ 'history-hit': roll.won, 'history-miss': !roll.won }"
-                        >{{ roll.outcome }}</div>
-                    </div>
-                    <div class="history-empty" v-else>Your rolls will show up here.</div>
-                </div>
-            </section>
-
-            <section class="bet-panel">
-                <div class="bet-panel-heading">
-                    <div>
-                        <span class="panel-kicker">MAKE YOUR MOVE</span>
-                        <h2>Place your bet</h2>
-                    </div>
-                    <div class="panel-die">⚄</div>
-                </div>
-
-                <div class="bet-amount">
-                    <label for="dice-bet-amount">BET AMOUNT</label>
-                    <div class="amount-input">
-                        <img src="@/assets/img/icons/coin.svg" alt="" />
-                        <input
-                            id="dice-bet-amount"
-                            v-model="diceAmount"
-                            type="text"
-                            placeholder="0.00"
-                            autocomplete="off"
-                            v-bind:disabled="diceBusy"
-                            v-on:input="diceValidateAmount"
-                            v-on:change="diceFormatAmount"
-                        />
-                        <div class="amount-actions">
-                            <button type="button" v-on:click="diceSetAmount('half')" v-bind:disabled="diceBusy">½</button>
-                            <button type="button" v-on:click="diceSetAmount('double')" v-bind:disabled="diceBusy">2×</button>
-                            <button type="button" v-on:click="diceSetAmount('max')" v-bind:disabled="diceBusy">MAX</button>
+                    <div class="faces-heading">
+                        <div>
+                            <label>CHOOSE YOUR SIDES</label>
+                            <span>Select one or more faces</span>
                         </div>
+                        <button type="button" class="select-all" v-on:click="diceToggleAll" v-bind:disabled="diceBusy">
+                            {{ selectedFaces.length === 6 ? 'CLEAR' : 'SELECT ALL' }}
+                        </button>
                     </div>
-                </div>
 
-                <div class="faces-heading">
-                    <div>
-                        <label>CHOOSE YOUR SIDES</label>
-                        <span>Select one or more faces</span>
+                    <div class="face-picker">
+                        <button
+                            v-for="face in diceFaces"
+                            v-bind:key="face"
+                            type="button"
+                            class="face-option"
+                            v-bind:class="{ 'face-selected': selectedFaces.includes(face) }"
+                            v-bind:aria-pressed="selectedFaces.includes(face)"
+                            v-bind:disabled="diceBusy"
+                            v-on:click="diceToggleFace(face)"
+                        >
+                            <span class="face-number">{{ face }}</span>
+                            <span class="face-check" v-if="selectedFaces.includes(face)">✓</span>
+                        </button>
                     </div>
-                    <button type="button" class="select-all" v-on:click="diceToggleAll" v-bind:disabled="diceBusy">
-                        {{ selectedFaces.length === 6 ? 'CLEAR' : 'SELECT ALL' }}
-                    </button>
-                </div>
 
-                <div class="face-picker">
+                    <div class="bet-summary">
+                        <div><span>YOUR PICK</span><strong>{{ diceSelectionLabel }}</strong></div>
+                        <div><span>WIN CHANCE</span><strong>{{ diceChance }}%</strong></div>
+                        <div class="summary-payout"><span>POTENTIAL PAYOUT</span><strong>{{ dicePayoutText }}</strong></div>
+                    </div>
+
                     <button
-                        v-for="face in diceFaces"
-                        v-bind:key="face"
                         type="button"
-                        class="face-option"
-                        v-bind:class="{ 'face-selected': selectedFaces.includes(face) }"
-                        v-bind:aria-pressed="selectedFaces.includes(face)"
+                        class="roll-button"
                         v-bind:disabled="diceBusy"
-                        v-on:click="diceToggleFace(face)"
+                        v-on:click="diceBetButton"
                     >
-                        <span class="face-number">{{ face }}</span>
-                        <span class="face-check" v-if="selectedFaces.includes(face)">✓</span>
+                        <span v-if="rolling" class="button-spinner"></span>
+                        <span v-else>{{ socketSendLoading === 'DiceBet' ? 'PLACING BET...' : 'ROLL THE DICE' }}</span>
+                        <span v-if="!diceBusy" class="button-arrow">↗</span>
                     </button>
-                </div>
 
-                <div class="bet-summary">
-                    <div><span>YOUR PICK</span><strong>{{ diceSelectionLabel }}</strong></div>
-                    <div><span>WIN CHANCE</span><strong>{{ diceChance }}%</strong></div>
-                    <div class="summary-payout"><span>POTENTIAL PAYOUT</span><strong>{{ dicePayoutText }}</strong></div>
-                </div>
-
-                <button
-                    type="button"
-                    class="roll-button"
-                    v-bind:disabled="diceBusy"
-                    v-on:click="diceBetButton"
-                >
-                    <span v-if="rolling" class="button-spinner"></span>
-                    <span v-else>{{ socketSendLoading === 'DiceBet' ? 'PLACING BET...' : 'ROLL THE DICE' }}</span>
-                    <span v-if="!diceBusy" class="button-arrow">↗</span>
-                </button>
-
-                <p class="bet-footnote">
-                    <span>ⓘ</span>
-                    <span class="footnote-copy">Results use your active provably fair seed.</span>
-                    <button type="button" v-on:click="diceFairnessButton">VIEW FAIRNESS</button>
-                </p>
-            </section>
+                    <p class="bet-footnote">
+                        <span>ⓘ</span>
+                        <span class="footnote-copy">Results use your active provably fair seed.</span>
+                        <button type="button" v-on:click="diceFairnessButton">VIEW FAIRNESS</button>
+                    </p>
+                </section>
+            </div>
         </div>
+
+        <Bets />
     </section>
 </template>
 
 <script>
     import { mapActions, mapGetters } from 'vuex';
     import { formatBetAmountInput, parseBetAmount, sanitizeBetAmountInput } from '@/utils/betAmount';
+    import Bets from '@/components/bets/Bets';
     import formatAmount from '../formatAmount';
 
     export default {
         name: 'Dice',
+        components: {
+            Bets
+        },
         metaInfo: {
             title: 'Dice - GrowCSN'
         },
@@ -224,27 +234,37 @@
                 this.displayOutcome = null;
                 this.rolling = true;
                 clearTimeout(this.rollTimeout);
-                this.rollTimeout = setTimeout(() => {
-                    this.displayOutcome = game.outcome;
-                    this.rolling = false;
-                    this.diceHistory.unshift({
-                        _id: game._id,
-                        outcome: game.outcome,
-                        won: this.diceWon(game)
-                    });
-                    this.diceHistory = this.diceHistory.slice(0, 8);
-                }, 2400);
+                this.rollTimeout = setTimeout(() => this.diceFinishRoll(game), 3600);
             }
         },
         methods: {
             ...mapActions([
                 'diceClearGame',
+                'diceFinalizeBetBalance',
                 'diceSendBetSocket',
                 'notificationShow',
                 'modalsSetShow',
                 'socketConnectDice',
                 'socketDisconnectDice'
             ]),
+            diceAnimationEnd(event) {
+                if(event.target !== event.currentTarget || event.animationName !== 'dice-flight') { return; }
+                this.diceFinishRoll(this.lastGame);
+            },
+            diceFinishRoll(game) {
+                if(!this.rolling || game === null || this.lastGame === null || this.lastGame._id !== game._id) { return; }
+
+                clearTimeout(this.rollTimeout);
+                this.displayOutcome = game.outcome;
+                this.rolling = false;
+                this.diceHistory.unshift({
+                    _id: game._id,
+                    outcome: game.outcome,
+                    won: this.diceWon(game)
+                });
+                this.diceHistory = this.diceHistory.slice(0, 8);
+                this.diceFinalizeBetBalance(game._id);
+            },
             diceFormatValue(value) {
                 return formatAmount(value || 0);
             },
@@ -323,12 +343,14 @@
         },
         beforeRouteLeave(to, from, next) {
             clearTimeout(this.rollTimeout);
+            this.diceFinalizeBetBalance();
             this.socketDisconnectDice();
             this.diceClearGame();
             next();
         },
         beforeDestroy() {
             clearTimeout(this.rollTimeout);
+            this.diceFinalizeBetBalance();
             this.socketDisconnectDice();
         }
     }
@@ -336,10 +358,31 @@
 
 <style scoped>
     .dice-page {
-        width: min(1200px, 100%);
-        margin: 0 auto;
-        padding: 48px 24px 70px;
+        width: 100%;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 45px 10px;
         color: #eaf5ff;
+    }
+
+    .dice-container {
+        width: min(1120px, 100%);
+        box-sizing: border-box;
+        padding: 26px;
+        border: 1px solid rgba(32, 90, 124, .34);
+        border-radius: 25px;
+        background:
+            radial-gradient(163.2% 163.2% at 50% -31.45%, rgba(0, 194, 255, .13) 0%, rgba(0, 0, 0, 0) 100%),
+            linear-gradient(255deg, #07263d 0%, #07243a 100%);
+        box-shadow: 0 4px 10px rgba(7, 26, 41, .25);
+    }
+
+    .dice-page > .bets {
+        width: 1050px;
+        max-width: 100%;
+        margin-top: 40px;
     }
 
     .dice-header {
@@ -481,7 +524,7 @@
     }
 
     .dice-stage {
-        min-height: 360px;
+        min-height: 380px;
         position: relative;
         display: flex;
         align-items: center;
@@ -523,39 +566,71 @@
         transform: translate(-50%, -50%);
     }
 
-    .dice-cube {
-        width: 100px;
-        height: 100px;
-        position: relative;
-        z-index: 2;
-        transform-style: preserve-3d;
-        transform: rotateX(-15deg) rotateY(-24deg);
-        transition: transform .7s cubic-bezier(.2, .8, .2, 1);
+    .stage-rolling .stage-glow {
+        opacity: .8;
+        animation: glow-pulse 1.1s ease-in-out infinite;
     }
 
-    .dice-cube.is-rolling {
-        animation: dice-tumble 2.35s cubic-bezier(.14, .75, .2, 1) both;
+    .dice-flight {
+        width: 156px;
+        height: 156px;
+        position: relative;
+        z-index: 2;
+        display: grid;
+        place-items: center;
+        transform-style: preserve-3d;
+    }
+
+    .dice-flight.is-rolling {
+        animation: dice-flight 3.2s cubic-bezier(.16, .7, .24, 1) both;
+    }
+
+    .dice-cube {
+        width: 112px;
+        height: 112px;
+        position: relative;
+        transform-style: preserve-3d;
+        transform: rotateX(-15deg) rotateY(-24deg);
+        transition: transform .55s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .dice-cube.is-spinning {
+        animation: dice-spin 3.2s linear both;
     }
 
     .dice-side {
-        width: 100px;
-        height: 100px;
+        width: 112px;
+        height: 112px;
         position: absolute;
         display: grid;
         place-items: center;
-        border: 1px solid #b2ffe8;
-        border-radius: 17px;
-        background: linear-gradient(145deg, #f8fffc 0%, #cbeee2 100%);
-        box-shadow: inset 0 0 0 4px rgba(255,255,255,.52), 0 7px 25px rgba(0,0,0,.2);
+        border: 1px solid rgba(255, 255, 255, .94);
+        border-radius: 25px;
+        background:
+            linear-gradient(145deg, rgba(255, 255, 255, .95), transparent 34%),
+            linear-gradient(145deg, #fafffd 0%, #d8f6e9 48%, #9bceb9 100%);
+        box-shadow:
+            inset 0 0 0 3px rgba(255, 255, 255, .72),
+            inset 0 -9px 16px rgba(40, 113, 87, .16),
+            0 9px 22px rgba(0, 0, 0, .24);
         backface-visibility: hidden;
     }
 
-    .side-1 { transform: translateZ(50px); }
-    .side-2 { transform: rotateX(-90deg) translateZ(50px); }
-    .side-3 { transform: rotateY(90deg) translateZ(50px); }
-    .side-4 { transform: rotateY(-90deg) translateZ(50px); }
-    .side-5 { transform: rotateX(90deg) translateZ(50px); }
-    .side-6 { transform: rotateY(180deg) translateZ(50px); }
+    .dice-side::before {
+        content: '';
+        position: absolute;
+        inset: 6px;
+        border: 1px solid rgba(255, 255, 255, .56);
+        border-radius: 19px;
+        pointer-events: none;
+    }
+
+    .side-1 { transform: translateZ(56px); }
+    .side-2 { transform: rotateX(-90deg) translateZ(56px); }
+    .side-3 { transform: rotateY(90deg) translateZ(56px); }
+    .side-4 { transform: rotateY(-90deg) translateZ(56px); }
+    .side-5 { transform: rotateX(90deg) translateZ(56px); }
+    .side-6 { transform: rotateY(180deg) translateZ(56px); }
 
     .face-1 { transform: rotateX(-15deg) rotateY(-24deg); }
     .face-2 { transform: rotateX(75deg) rotateY(-24deg); }
@@ -565,20 +640,22 @@
     .face-6 { transform: rotateX(-15deg) rotateY(156deg); }
 
     .pips {
-        width: 70px;
-        height: 70px;
+        width: 76px;
+        height: 76px;
+        position: relative;
+        z-index: 1;
         display: grid;
         grid-template: repeat(3, 1fr) / repeat(3, 1fr);
         place-items: center;
     }
 
     .pip {
-        width: 13px;
-        height: 13px;
+        width: 15px;
+        height: 15px;
         display: none;
         border-radius: 50%;
-        background: radial-gradient(circle at 35% 30%, #1d5e51, #073d34 80%);
-        box-shadow: inset 0 1px 2px rgba(0,0,0,.2);
+        background: radial-gradient(circle at 34% 28%, #2d7968 0%, #0b493d 68%, #06382f 100%);
+        box-shadow: inset 0 2px 3px rgba(0, 0, 0, .34), 0 1px 0 rgba(255, 255, 255, .62);
     }
 
     .pips-1 .pip:nth-child(1) { display: block; grid-area: 2 / 2; }
@@ -604,15 +681,19 @@
     .pips-6 .pip:nth-child(6) { display: block; grid-area: 3 / 3; }
 
     .stage-shadow {
-        width: 125px;
-        height: 29px;
+        width: 142px;
+        height: 28px;
         position: absolute;
-        top: 69%;
+        top: 70%;
         left: 50%;
         border-radius: 50%;
-        background: rgba(0, 0, 0, .4);
-        filter: blur(13px);
+        background: rgba(0, 0, 0, .48);
+        filter: blur(15px);
         transform: translateX(-50%);
+    }
+
+    .stage-rolling .stage-shadow {
+        animation: dice-shadow 3.2s ease both;
     }
 
     .stage-prompt {
@@ -983,11 +1064,39 @@
     .bet-footnote .footnote-copy { color: #597a91; font-weight: 400; }
     .bet-footnote button { margin-left: auto; color: #00c995; font-size: 8px; font-weight: 900; letter-spacing: .6px; white-space: nowrap; }
 
-    @keyframes dice-tumble {
-        0% { transform: translateY(-65px) rotateX(-15deg) rotateY(-24deg) rotateZ(0deg) scale(.92); }
-        32% { transform: translateY(-5px) rotateX(390deg) rotateY(520deg) rotateZ(80deg) scale(1.05); }
-        65% { transform: translateY(-42px) rotateX(780deg) rotateY(990deg) rotateZ(185deg) scale(1); }
-        100% { transform: translateY(0) rotateX(1440deg) rotateY(1800deg) rotateZ(360deg) scale(1); }
+    @keyframes dice-flight {
+        0% { transform: translateY(0) scale(.94); }
+        12% { transform: translateY(-24px) scale(1.02); }
+        28% { transform: translateY(-142px) scale(1.08); }
+        42% { transform: translateY(-166px) scale(1.08); }
+        56% { transform: translateY(-138px) scale(1.04); }
+        76% { transform: translateY(-54px) scale(1); }
+        89% { transform: translateY(5px) scale(.97); }
+        95% { transform: translateY(-8px) scale(1.01); }
+        100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes dice-spin {
+        0% { transform: rotateX(-15deg) rotateY(-24deg) rotateZ(0deg); }
+        16% { transform: rotateX(345deg) rotateY(336deg) rotateZ(60deg); }
+        34% { transform: rotateX(705deg) rotateY(696deg) rotateZ(140deg); }
+        53% { transform: rotateX(885deg) rotateY(876deg) rotateZ(190deg); }
+        72% { transform: rotateX(1005deg) rotateY(996deg) rotateZ(280deg); }
+        88% { transform: rotateX(1045deg) rotateY(1036deg) rotateZ(340deg); }
+        100% { transform: rotateX(1065deg) rotateY(1056deg) rotateZ(360deg); }
+    }
+
+    @keyframes dice-shadow {
+        0%, 100% { opacity: .48; transform: translateX(-50%) scale(1); }
+        28%, 42% { opacity: .16; transform: translateX(-50%) scale(.48); }
+        76% { opacity: .34; transform: translateX(-50%) scale(.82); }
+        89% { opacity: .58; transform: translateX(-50%) scale(1.08, .74); }
+        95% { opacity: .4; transform: translateX(-50%) scale(.92, 1.08); }
+    }
+
+    @keyframes glow-pulse {
+        0%, 100% { opacity: .55; transform: translate(-50%, -50%) scale(.92); }
+        50% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
     }
 
     @keyframes pulse {
@@ -998,6 +1107,7 @@
     @keyframes spin { to { transform: rotate(360deg); } }
 
     @media (max-width: 920px) {
+        .dice-container { padding: 20px; }
         .dice-header { align-items: flex-start; flex-direction: column; }
         .dice-layout { grid-template-columns: 1fr; }
         .dice-stats { width: 100%; }
@@ -1005,8 +1115,14 @@
         .bet-panel { order: 2; }
     }
 
+    @media (max-width: 950px) {
+        .dice-page { padding-bottom: 443px; }
+        .dice-container { width: 100%; }
+    }
+
     @media (max-width: 520px) {
-        .dice-page { padding: 28px 12px 45px; }
+        .dice-page { padding: 25px 10px 443px; }
+        .dice-container { padding: 14px; border-radius: 17px; }
         .dice-header { gap: 20px; }
         .dice-header h1 { font-size: 34px; }
         .dice-header p { font-size: 11px; }
@@ -1028,7 +1144,10 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .dice-cube.is-rolling { animation-duration: .01ms; }
+        .dice-flight.is-rolling,
+        .dice-cube.is-spinning,
+        .stage-rolling .stage-shadow,
+        .stage-rolling .stage-glow { animation-duration: .01ms; }
         .dice-cube, .face-option, .roll-button { transition-duration: .01ms; }
     }
 </style>

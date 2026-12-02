@@ -124,6 +124,11 @@ const actions = {
         commit('general_set_settings', data.settings);
     },
     generalSocketUser({ getters, commit }, data) {
+        if(getters.diceBalanceHeld === true && getters.authUser.user !== null && data.user._id === getters.authUser.user._id) {
+            commit('dice_set_deferred_user', data.user);
+            return;
+        }
+
         if(new Date(getters.authUser.user.updatedAt).getTime() <= new Date(data.user.updatedAt).getTime()) {
             commit('auth_update_user', data.user);
         }
