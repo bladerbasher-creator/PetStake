@@ -1,9 +1,9 @@
 <template>
-    <main class="dice-page">
+    <section class="dice-page" aria-labelledby="dice-page-title">
         <header class="dice-header">
             <div>
                 <div class="eyebrow"><span class="eyebrow-dot"></span> INSTANT GAME</div>
-                <h1>HIGH <span>ROLLERS</span></h1>
+                <h1 id="dice-page-title">HIGH <span>ROLLERS</span></h1>
                 <p>Pick your lucky sides. Roll the dice. Take your shot.</p>
             </div>
             <div class="dice-stats">
@@ -169,7 +169,7 @@
                 </p>
             </section>
         </div>
-    </main>
+    </section>
 </template>
 
 <script>
