@@ -27,8 +27,8 @@
                 <HomeGameElement game="mines" />
                 <HomeGameElement game="towers" />
                 <HomeGameElement game="upgrader" />
+                <HomeGameElement game="dice" />
 
-                <HomePlaceholderElement />
                 <HomePlaceholderElement />
 
             </div>
