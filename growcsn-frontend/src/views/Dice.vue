@@ -35,7 +35,7 @@
                         <div class="stage-orbit orbit-two"></div>
                         <div class="stage-glow"></div>
                         <div class="dice-flight" v-bind:class="{ 'is-rolling': rolling }" v-on:animationend="diceAnimationEnd">
-                            <div class="dice-cube" v-bind:class="[!rolling && displayOutcome ? 'face-' + displayOutcome : '', { 'is-spinning': rolling }]">
+                            <div class="dice-cube" v-bind:class="[displayOutcome ? 'face-' + displayOutcome : '', { 'is-spinning': rolling }]">
                                 <div
                                     v-for="face in diceFaces"
                                     v-bind:key="face"
@@ -231,10 +231,10 @@
                 if(game === null) { return; }
 
                 this.lastGame = game;
-                this.displayOutcome = null;
+                this.displayOutcome = game.outcome;
                 this.rolling = true;
                 clearTimeout(this.rollTimeout);
-                this.rollTimeout = setTimeout(() => this.diceFinishRoll(game), 3600);
+                this.rollTimeout = setTimeout(() => this.diceFinishRoll(game), 3800);
             }
         },
         methods: {
@@ -582,16 +582,18 @@
     }
 
     .dice-flight.is-rolling {
-        animation: dice-flight 3.2s cubic-bezier(.16, .7, .24, 1) both;
+        animation: dice-flight 3.4s cubic-bezier(.16, .7, .24, 1) both;
     }
 
     .dice-cube {
-        width: 112px;
-        height: 112px;
+        --dice-end-x: -15deg;
+        --dice-end-y: -24deg;
+        width: 120px;
+        height: 120px;
         position: relative;
         transform-style: preserve-3d;
         transform: rotateX(-15deg) rotateY(-24deg);
-        transition: transform .55s cubic-bezier(.2, .8, .2, 1);
+        transition: transform .45s cubic-bezier(.16, .84, .24, 1);
     }
 
     .dice-cube.is-spinning {
@@ -599,49 +601,50 @@
     }
 
     .dice-side {
-        width: 112px;
-        height: 112px;
+        width: 120px;
+        height: 120px;
         position: absolute;
         display: grid;
         place-items: center;
-        border: 1px solid rgba(255, 255, 255, .94);
-        border-radius: 25px;
+        border: 1px solid rgba(255, 255, 255, .98);
+        border-radius: 24px;
         background:
-            linear-gradient(145deg, rgba(255, 255, 255, .95), transparent 34%),
-            linear-gradient(145deg, #fafffd 0%, #d8f6e9 48%, #9bceb9 100%);
+            radial-gradient(ellipse at 28% 18%, rgba(255, 255, 255, .96), transparent 42%),
+            linear-gradient(145deg, #ffffff 0%, #effbf5 48%, #c2dfd2 100%);
         box-shadow:
-            inset 0 0 0 3px rgba(255, 255, 255, .72),
-            inset 0 -9px 16px rgba(40, 113, 87, .16),
-            0 9px 22px rgba(0, 0, 0, .24);
+            inset 0 0 0 3px rgba(255, 255, 255, .82),
+            inset 0 -12px 18px rgba(40, 113, 87, .18),
+            0 8px 18px rgba(0, 0, 0, .2);
         backface-visibility: hidden;
     }
 
     .dice-side::before {
         content: '';
         position: absolute;
-        inset: 6px;
-        border: 1px solid rgba(255, 255, 255, .56);
-        border-radius: 19px;
+        inset: 7px;
+        border: 1px solid rgba(255, 255, 255, .72);
+        border-radius: 17px;
+        box-shadow: inset 0 1px 3px rgba(255, 255, 255, .42);
         pointer-events: none;
     }
 
-    .side-1 { transform: translateZ(56px); }
-    .side-2 { transform: rotateX(-90deg) translateZ(56px); }
-    .side-3 { transform: rotateY(90deg) translateZ(56px); }
-    .side-4 { transform: rotateY(-90deg) translateZ(56px); }
-    .side-5 { transform: rotateX(90deg) translateZ(56px); }
-    .side-6 { transform: rotateY(180deg) translateZ(56px); }
+    .side-1 { transform: translateZ(60px); }
+    .side-2 { transform: rotateX(-90deg) translateZ(60px); }
+    .side-3 { transform: rotateY(90deg) translateZ(60px); }
+    .side-4 { transform: rotateY(-90deg) translateZ(60px); }
+    .side-5 { transform: rotateX(90deg) translateZ(60px); }
+    .side-6 { transform: rotateY(180deg) translateZ(60px); }
 
-    .face-1 { transform: rotateX(-15deg) rotateY(-24deg); }
-    .face-2 { transform: rotateX(75deg) rotateY(-24deg); }
-    .face-3 { transform: rotateX(-15deg) rotateY(-114deg); }
-    .face-4 { transform: rotateX(-15deg) rotateY(66deg); }
-    .face-5 { transform: rotateX(-105deg) rotateY(-24deg); }
-    .face-6 { transform: rotateX(-15deg) rotateY(156deg); }
+    .face-1 { --dice-end-x: -15deg; --dice-end-y: -24deg; transform: rotateX(-15deg) rotateY(-24deg); }
+    .face-2 { --dice-end-x: 75deg; --dice-end-y: -24deg; transform: rotateX(75deg) rotateY(-24deg); }
+    .face-3 { --dice-end-x: -15deg; --dice-end-y: -114deg; transform: rotateX(-15deg) rotateY(-114deg); }
+    .face-4 { --dice-end-x: -15deg; --dice-end-y: 66deg; transform: rotateX(-15deg) rotateY(66deg); }
+    .face-5 { --dice-end-x: -105deg; --dice-end-y: -24deg; transform: rotateX(-105deg) rotateY(-24deg); }
+    .face-6 { --dice-end-x: -15deg; --dice-end-y: 156deg; transform: rotateX(-15deg) rotateY(156deg); }
 
     .pips {
-        width: 76px;
-        height: 76px;
+        width: 82px;
+        height: 82px;
         position: relative;
         z-index: 1;
         display: grid;
@@ -650,12 +653,15 @@
     }
 
     .pip {
-        width: 15px;
-        height: 15px;
+        width: 17px;
+        height: 17px;
         display: none;
         border-radius: 50%;
-        background: radial-gradient(circle at 34% 28%, #2d7968 0%, #0b493d 68%, #06382f 100%);
-        box-shadow: inset 0 2px 3px rgba(0, 0, 0, .34), 0 1px 0 rgba(255, 255, 255, .62);
+        background: radial-gradient(circle at 32% 25%, #2e806a 0%, #0b493d 66%, #06382f 100%);
+        box-shadow:
+            inset 0 3px 4px rgba(0, 0, 0, .42),
+            inset 0 -1px 1px rgba(255, 255, 255, .16),
+            0 1px 0 rgba(255, 255, 255, .76);
     }
 
     .pips-1 .pip:nth-child(1) { display: block; grid-area: 2 / 2; }
@@ -693,7 +699,7 @@
     }
 
     .stage-rolling .stage-shadow {
-        animation: dice-shadow 3.2s ease both;
+        animation: dice-shadow 3.4s ease both;
     }
 
     .stage-prompt {
@@ -1071,27 +1077,31 @@
         42% { transform: translateY(-166px) scale(1.08); }
         56% { transform: translateY(-138px) scale(1.04); }
         76% { transform: translateY(-54px) scale(1); }
-        89% { transform: translateY(5px) scale(.97); }
-        95% { transform: translateY(-8px) scale(1.01); }
+        88% { transform: translateY(2px) scale(.98); }
+        94% { transform: translateY(-6px) scale(1.015); }
         100% { transform: translateY(0) scale(1); }
     }
 
     @keyframes dice-spin {
         0% { transform: rotateX(-15deg) rotateY(-24deg) rotateZ(0deg); }
-        16% { transform: rotateX(345deg) rotateY(336deg) rotateZ(60deg); }
-        34% { transform: rotateX(705deg) rotateY(696deg) rotateZ(140deg); }
-        53% { transform: rotateX(885deg) rotateY(876deg) rotateZ(190deg); }
-        72% { transform: rotateX(1005deg) rotateY(996deg) rotateZ(280deg); }
-        88% { transform: rotateX(1045deg) rotateY(1036deg) rotateZ(340deg); }
-        100% { transform: rotateX(1065deg) rotateY(1056deg) rotateZ(360deg); }
+        16% { transform: rotateX(calc(var(--dice-end-x) + 360deg)) rotateY(calc(var(--dice-end-y) + 360deg)) rotateZ(60deg); }
+        34% { transform: rotateX(calc(var(--dice-end-x) + 720deg)) rotateY(calc(var(--dice-end-y) + 720deg)) rotateZ(140deg); }
+        53% { transform: rotateX(calc(var(--dice-end-x) + 900deg)) rotateY(calc(var(--dice-end-y) + 900deg)) rotateZ(190deg); }
+        72% { transform: rotateX(calc(var(--dice-end-x) + 1008deg)) rotateY(calc(var(--dice-end-y) + 1008deg)) rotateZ(280deg); }
+        84% { transform: rotateX(calc(var(--dice-end-x) + 1044deg)) rotateY(calc(var(--dice-end-y) + 1044deg)) rotateZ(320deg); }
+        92% {
+            transform: rotateX(calc(var(--dice-end-x) + 1068deg)) rotateY(calc(var(--dice-end-y) + 1068deg)) rotateZ(350deg);
+            animation-timing-function: cubic-bezier(.16, .76, .24, 1);
+        }
+        100% { transform: rotateX(calc(var(--dice-end-x) + 1080deg)) rotateY(calc(var(--dice-end-y) + 1080deg)) rotateZ(360deg); }
     }
 
     @keyframes dice-shadow {
         0%, 100% { opacity: .48; transform: translateX(-50%) scale(1); }
         28%, 42% { opacity: .16; transform: translateX(-50%) scale(.48); }
         76% { opacity: .34; transform: translateX(-50%) scale(.82); }
-        89% { opacity: .58; transform: translateX(-50%) scale(1.08, .74); }
-        95% { opacity: .4; transform: translateX(-50%) scale(.92, 1.08); }
+        88% { opacity: .56; transform: translateX(-50%) scale(1.04, .8); }
+        94% { opacity: .42; transform: translateX(-50%) scale(.94, 1.04); }
     }
 
     @keyframes glow-pulse {
