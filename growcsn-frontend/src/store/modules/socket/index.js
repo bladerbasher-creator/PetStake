@@ -49,6 +49,7 @@ const state = {
     socketBlackjack: socketIo(socketUrl + '/blackjack', { auth: {}, autoConnect: false, reconnection: true, reconnectionDelay: 5000, transports: ['websocket']}),
     socketDuels: socketIo(socketUrl + '/duels', { auth: {}, autoConnect: false, reconnection: true, reconnectionDelay: 5000, transports: ['websocket']}),
     socketMines: socketIo(socketUrl + '/mines', { auth: {}, autoConnect: false, reconnection: true, reconnectionDelay: 5000, transports: ['websocket']}),
+    socketDice: socketIo(socketUrl + '/dice', { auth: {}, autoConnect: false, reconnection: true, reconnectionDelay: 5000, transports: ['websocket']}),
     socketTowers: socketIo(socketUrl + '/towers', { auth: {}, autoConnect: false, reconnection: true, reconnectionDelay: 5000, transports: ['websocket']}),
     socketUnbox: socketIo(socketUrl + '/unbox', { auth: {}, autoConnect: false, reconnection: true, reconnectionDelay: 5000, transports: ['websocket']}),
     socketBattles: socketIo(socketUrl + '/battles', { auth: {}, autoConnect: false, reconnection: true, reconnectionDelay: 5000, transports: ['websocket']}),
@@ -65,6 +66,7 @@ const getters = {
     socketBlackjack: state => state.socketBlackjack,
     socketDuels: state => state.socketDuels,
     socketMines: state => state.socketMines,
+    socketDice: state => state.socketDice,
     socketTowers: state => state.socketTowers,
     socketUnbox: state => state.socketUnbox,
     socketBattles: state => state.socketBattles,
@@ -189,6 +191,16 @@ const actions = {
     },
     socketListenMines({ getters, dispatch }) {
         getters.socketMines.on('init', (data) => { dispatch('minesSocketInit', data); });
+    },
+    socketConnectDice({ getters }) {
+        if(getters.socketDice.connected === true) { getters.socketDice.removeAllListeners(); }
+        if(getters.authToken !== null) { getters.socketDice.auth.token = getters.authToken; }
+
+        getters.socketDice.disconnect().connect();
+    },
+    socketDisconnectDice({ getters }) {
+        getters.socketDice.removeAllListeners();
+        getters.socketDice.disconnect();
     },
     socketConnectTowers({ getters, dispatch }) {
         if(getters.socketTowers.connected === true) { getters.socketTowers.removeAllListeners(); }

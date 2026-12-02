@@ -31,6 +31,7 @@ const settingSchema = new mongoose.Schema({
         blackjack: { enabled: { type: Boolean } },
         duels: { enabled: { type: Boolean } },
         mines: { enabled: { type: Boolean } },
+        dice: { enabled: { type: Boolean, default: true } },
         towers: { enabled: { type: Boolean } },
         unbox: { enabled: { type: Boolean } },
         battles: { enabled: { type: Boolean } },

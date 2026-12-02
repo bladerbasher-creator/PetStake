@@ -6,6 +6,7 @@ module.exports = (io) => {
     require('./blackjack')(io);
     require('./duels')(io);
     require('./mines')(io);
+    require('./dice')(io);
     require('./towers')(io);
     require('./unbox')(io);
     require('./battles')(io);

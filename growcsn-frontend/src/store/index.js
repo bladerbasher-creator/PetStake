@@ -15,6 +15,7 @@ import roll from './modules/roll';
 import blackjack from './modules/blackjack';
 import duels from './modules/duels';
 import mines from './modules/mines';
+import dice from './modules/dice';
 import towers from './modules/towers';
 import unbox from './modules/unbox';
 import battles from './modules/battles';
@@ -44,6 +45,7 @@ export default new Vuex.Store({
         blackjack,
         duels,
         mines,
+        dice,
         towers,
         unbox,
         battles,

@@ -20,6 +20,7 @@
             <AdminSettingsToggle name="Blackjack" setting="games.blackjack.enabled" />
             <AdminSettingsToggle name="Dice Duels" setting="games.duels.enabled" />
             <AdminSettingsToggle name="Mines" setting="games.mines.enabled" />
+            <AdminSettingsToggle name="Dice" setting="games.dice.enabled" />
             <AdminSettingsToggle name="Towers" setting="games.towers.enabled" />
             <AdminSettingsToggle name="Unbox" setting="games.unbox.enabled" />
             <AdminSettingsToggle name="Battles" setting="games.battles.enabled" />

@@ -9,6 +9,7 @@
                 <HomeFeaturedLink game="roll" />
                 <HomeFeaturedLink game="blackjack" />
                 <HomeFeaturedLink game="duels" />
+                <HomeFeaturedLink game="dice" />
             </div>
         </div>
         <div class="links-games">

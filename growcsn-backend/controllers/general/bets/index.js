@@ -6,6 +6,7 @@ const RollBet = require('../../../database/models/RollBet');
 const BlackjackBet = require('../../../database/models/BlackjackBet');
 const DuelsBet = require('../../../database/models/DuelsBet');
 const MinesGame = require('../../../database/models/MinesGame');
+const DiceGame = require('../../../database/models/DiceGame');
 const TowersGame = require('../../../database/models/TowersGame');
 const UnboxGame = require('../../../database/models/UnboxGame');
 const BattlesBet = require('../../../database/models/BattlesBet');
@@ -34,7 +35,8 @@ const generalGetBetsDataSocket = async(io, socket, user, data, callback) => {
                 MinesGame.find({ payout: { $exists: true, $ne: null }, user: user._id }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
                 TowersGame.find({ payout: { $exists: true, $ne: null }, user: user._id }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
                 UnboxGame.find({ payout: { $exists: true, $ne: null }, user: user._id }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
-                BattlesBet.find({ payout: { $exists: true, $ne: null }, user: user._id, bot: false }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user bot updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean()
+                BattlesBet.find({ payout: { $exists: true, $ne: null }, user: user._id, bot: false }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user bot updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
+                DiceGame.find({ payout: { $exists: true, $ne: null }, user: user._id }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean()
             ];
 
             // Execute the user get querys
@@ -49,7 +51,8 @@ const generalGetBetsDataSocket = async(io, socket, user, data, callback) => {
                 ...dataDatabase[4].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'mines'})),
                 ...dataDatabase[5].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'towers'})),
                 ...dataDatabase[6].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'unbox'})) ,
-                ...dataDatabase[7].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'battles'})) 
+                ...dataDatabase[7].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'battles'})),
+                ...dataDatabase[8].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'dice'}))
             ];
 
             // Sort bets by date
@@ -106,6 +109,7 @@ const generalBetsInit = async() => {
             TowersGame.find({ payout: { $exists: true, $ne: null } }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
             UnboxGame.find({ payout: { $exists: true, $ne: null } }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
             BattlesBet.find({ payout: { $exists: true, $ne: null }, bot: false }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user bot updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
+            DiceGame.find({ payout: { $exists: true, $ne: null } }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
             CrashBet.find({ payout: { $exists: true, $ne: null, $gte: 10000000 } }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
             RollBet.find({ payout: { $exists: true, $ne: null, $gte: 10000000 } }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
             BlackjackBet.find({ payout: { $exists: true, $ne: null, $gte: 10000000 } }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier actions user updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
@@ -114,6 +118,7 @@ const generalBetsInit = async() => {
             TowersGame.find({ payout: { $exists: true, $ne: null, $gte: 10000000 } }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
             UnboxGame.find({ payout: { $exists: true, $ne: null, $gte: 10000000 } }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
             BattlesBet.find({ payout: { $exists: true, $ne: null, $gte: 10000000 }, bot: false }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user bot updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
+            DiceGame.find({ payout: { $exists: true, $ne: null, $gte: 10000000 } }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
             CrashBet.find({ payout: { $exists: true, $ne: null, $gte: 10 }, multiplier: { $gte: 500 } }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
             RollBet.find({ payout: { $exists: true, $ne: null, $gte: 10 }, multiplier: { $gte: 500 } }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
             BlackjackBet.find({ payout: { $exists: true, $ne: null, $gte: 10 }, multiplier: { $gte: 500 } }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier actions user updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
@@ -121,7 +126,8 @@ const generalBetsInit = async() => {
             MinesGame.find({ payout: { $exists: true, $ne: null, $gte: 10 }, multiplier: { $gte: 500 } }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
             TowersGame.find({ payout: { $exists: true, $ne: null, $gte: 10 }, multiplier: { $gte: 500 } }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
             UnboxGame.find({ payout: { $exists: true, $ne: null, $gte: 10 }, multiplier: { $gte: 500 } }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
-            BattlesBet.find({ payout: { $exists: true, $ne: null, $gte: 10 }, multiplier: { $gte: 500 }, bot: false }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user bot updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean()
+            BattlesBet.find({ payout: { $exists: true, $ne: null, $gte: 10 }, multiplier: { $gte: 500 }, bot: false }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user bot updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean(),
+            DiceGame.find({ payout: { $exists: true, $ne: null, $gte: 10 }, multiplier: { $gte: 500 } }).sort({ updatedAt: -1 }).limit(15).select('amount payout multiplier user updatedAt createdAt').populate({ path: 'user', select: 'roblox.id username avatar rank xp stats rakeback anonymous' }).lean()
         ];
 
         // Execute the user get querys
@@ -136,27 +142,30 @@ const generalBetsInit = async() => {
             ...dataDatabase[4].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'mines'})), 
             ...dataDatabase[5].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'towers'})), 
             ...dataDatabase[6].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'unbox'})), 
-            ...dataDatabase[7].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'battles'})) 
+            ...dataDatabase[7].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'battles'})),
+            ...dataDatabase[8].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'dice'}))
         ];
         generalBets.whale = [ 
-            ...dataDatabase[8].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'crash'})), 
-            ...dataDatabase[9].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'roll'})), 
-            ...dataDatabase[10].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'blackjack'})), 
-            ...dataDatabase[11].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'duels'})), 
-            ...dataDatabase[12].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'mines'})), 
-            ...dataDatabase[13].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'towers'})), 
-            ...dataDatabase[14].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'unbox'})), 
-            ...dataDatabase[15].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'battles'})) 
+            ...dataDatabase[9].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'crash'})),
+            ...dataDatabase[10].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'roll'})),
+            ...dataDatabase[11].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'blackjack'})),
+            ...dataDatabase[12].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'duels'})),
+            ...dataDatabase[13].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'mines'})),
+            ...dataDatabase[14].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'towers'})),
+            ...dataDatabase[15].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'unbox'})),
+            ...dataDatabase[16].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'battles'})),
+            ...dataDatabase[17].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'dice'}))
         ];
         generalBets.lucky = [ 
-            ...dataDatabase[16].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'crash'})), 
-            ...dataDatabase[17].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'roll'})), 
-            ...dataDatabase[18].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'blackjack'})), 
-            ...dataDatabase[19].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'duels'})), 
-            ...dataDatabase[20].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'mines'})), 
-            ...dataDatabase[21].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'towers'})), 
-            ...dataDatabase[22].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'unbox'})), 
-            ...dataDatabase[23].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'battles'})) 
+            ...dataDatabase[18].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'crash'})),
+            ...dataDatabase[19].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'roll'})),
+            ...dataDatabase[20].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'blackjack'})),
+            ...dataDatabase[21].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'duels'})),
+            ...dataDatabase[22].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'mines'})),
+            ...dataDatabase[23].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'towers'})),
+            ...dataDatabase[24].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'unbox'})),
+            ...dataDatabase[25].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'battles'})),
+            ...dataDatabase[26].map((bet) => ({...bet, user: generalUserGetFormated(bet.user), method: 'dice'}))
         ];
 
         // Sort bets by date

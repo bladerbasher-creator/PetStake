@@ -5,6 +5,7 @@ let socketActiveConnections = {
     blackjack: [],
     duels: [],
     mines: [],
+    dice: [],
     towers: [],
     unbox: [],
     battles: [],

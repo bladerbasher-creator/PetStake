@@ -38,6 +38,7 @@ const settingInitDatabase = async () => {
                     'blackjack.enabled': true,
                     'duels.enabled': true,
                     'mines.enabled': true,
+                    'dice.enabled': true,
                     'towers.enabled': true,
                     'unbox.enabled': true,
                     'battles.enabled': true,
@@ -71,6 +72,11 @@ const settingInitDatabase = async () => {
                 }
             });
             settings = settings.toObject();
+        }
+
+        if (settings.games.dice === undefined) {
+            settings.games.dice = { enabled: true };
+            await Setting.updateOne({ _id: settings._id }, { $set: { 'games.dice.enabled': true } });
         }
 
         if (settings.general.rain.duration === undefined || settings.general.rain.duration === null) {

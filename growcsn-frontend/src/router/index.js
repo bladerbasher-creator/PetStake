@@ -14,6 +14,7 @@ import BlackjackTables from '../views/blackjack/BlackjackTables';
 import BlackjackTable from '../views/blackjack/BlackjackTable';
 import Duels from '../views/Duels';
 import Mines from '../views/Mines';
+import Dice from '../views/Dice';
 import Towers from '../views/Towers';
 import Unbox from '../views/unbox/Unbox';
 import UnboxOverview from '../views/unbox/UnboxOverview';
@@ -96,6 +97,11 @@ const routes = [
         path: '/mines',
         name: 'Mines',
         component: Mines
+    },
+    {
+        path: '/dice',
+        name: 'Dice',
+        component: Dice
     },
     {
         path: '/towers',

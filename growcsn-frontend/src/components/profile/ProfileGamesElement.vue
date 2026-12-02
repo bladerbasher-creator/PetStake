@@ -47,7 +47,7 @@
                 return this.$formatAmount(value);
             },
             profileVerifyButton() {
-                this.modalsSetData({ game: (['mines', 'mines', 'unbox'].includes(this.bet.method) === true ? this.bet : this.bet.game) });
+                this.modalsSetData({ game: (['mines', 'dice', 'unbox'].includes(this.bet.method) === true ? this.bet : this.bet.game) });
                 this.modalsSetShow('FairGame');
             }
         },
