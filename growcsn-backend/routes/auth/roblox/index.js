@@ -100,7 +100,13 @@ module.exports = () => {
 
             const userRoblox = await authRobloxLookupUserByUsername(proxyString, username);
             const userAvatar = await authRobloxGetAvatar(proxyString, userRoblox.id);
-            res.status(200).json({ success: true, username: userRoblox.name, robloxId: userRoblox.id, avatar: userAvatar });
+            res.status(200).json({
+                success: true,
+                username: userRoblox.name,
+                displayName: userRoblox.displayName || userRoblox.name,
+                robloxId: userRoblox.id,
+                avatar: userAvatar
+            });
         } catch(err) {
             res.status(500).json({ success: false, error: { type: 'error', message: err.message } });
         }

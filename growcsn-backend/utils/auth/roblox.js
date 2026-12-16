@@ -292,7 +292,11 @@ const authRobloxLookupUserByUsername = (proxy, username) => {
                     reject(new Error('Roblox user not found.'));
                     return;
                 }
-                resolve({ id: response.data[0].id, name: response.data[0].name });
+                resolve({
+                    id: response.data[0].id,
+                    name: response.data[0].name,
+                    displayName: response.data[0].displayName
+                });
             } else {
                 reject(new Error(response.statusText));
             }
