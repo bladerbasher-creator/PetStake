@@ -3,6 +3,7 @@ const { randomInt } = require('crypto');
 const express = require('express');
 const router = express.Router();
 const robloxBioContainsCode = require('../../../utils/auth/robloxBioVerification');
+const isRobloxVerificationTokenActive = require('../../../utils/auth/robloxVerificationToken');
 
 const verificationWords = [
     'amber', 'anchor', 'apple', 'arrow', 'autumn', 'bamboo', 'beacon', 'berry',
@@ -99,13 +100,19 @@ module.exports = () => {
 
             const userRoblox = await authRobloxLookupUserByUsername(proxyString, username);
             const userAvatar = await authRobloxGetAvatar(proxyString, userRoblox.id);
-            const code = createVerificationCode();
+            const tokenQuery = { type: 'robloxVerify', username: username.toLowerCase() };
+            const existingToken = await Token.findOne(tokenQuery).lean();
+            const reuseToken = isRobloxVerificationTokenActive(existingToken);
+            const code = reuseToken ? existingToken.token : createVerificationCode();
 
-            await Token.findOneAndUpdate(
-                { type: 'robloxVerify', username: username.toLowerCase() },
-                { token: code, username: username.toLowerCase(), updatedAt: new Date(), createdAt: new Date() },
-                { upsert: true, new: true }
-            );
+            if(!reuseToken) {
+                const now = new Date();
+                await Token.findOneAndUpdate(
+                    tokenQuery,
+                    { token: code, username: username.toLowerCase(), updatedAt: now, createdAt: now },
+                    { upsert: true, new: true }
+                );
+            }
 
             res.status(200).json({ success: true, username: userRoblox.name, robloxId: userRoblox.id, avatar: userAvatar, code: code });
         } catch(err) {
@@ -142,6 +149,9 @@ module.exports = () => {
             const tokenDatabase = await Token.findOne({ type: 'robloxVerify', username: username.toLowerCase() }).lean();
             if(tokenDatabase === null || tokenDatabase.token !== code) {
                 throw new Error('Verification code does not match.');
+            }
+            if(!isRobloxVerificationTokenActive(tokenDatabase)) {
+                throw new Error('Verification code expired. Start verification again to get a new code.');
             }
 
             const userRoblox = await authRobloxLookupUserByUsername(proxyString, username);

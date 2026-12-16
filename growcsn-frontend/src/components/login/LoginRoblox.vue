@@ -31,7 +31,7 @@
                 <div class="confirm-username">{{ verifiedUsername }}</div>
             </div>
             <div class="roblox-info">
-                Place the full PetStake code in your Roblox bio and make sure it is publicly visible, then click VERIFY.
+                Place the full PetStake code in your Roblox bio and make sure it is publicly visible, then click VERIFY. The code stays the same for 15 minutes; after it expires, start again and replace it in your bio.
             </div>
             <div class="roblox-code">
                 <span class="roblox-code-text">{{ verificationCode }}</span>
