@@ -21,6 +21,10 @@ services:
         value: https://bloxygag.org
       - key: SERVER_BACKEND_URL
         value: https://bloxygag.org
+      - key: ROBLOX_OAUTH_CLIENT_ID
+        sync: false
+      - key: ROBLOX_OAUTH_CLIENT_SECRET
+        sync: false
       - key: VUE_APP_BACKEND_URL
         value: https://bloxygag.org
       - key: VUE_APP_SOCKET_URL

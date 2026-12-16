@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Roblox sign-in</title>
+    </head>
+    <body>
+        <p id="status">Returning to the site...</p>
+        <script>
+            (() => {
+                const binary = atob('<%= payload %>');
+                const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+                const result = JSON.parse(new TextDecoder().decode(bytes));
+
+                if (window.opener) {
+                    window.opener.postMessage(result, <%- targetOriginJson %>);
+                    window.close();
+                } else {
+                    document.getElementById('status').textContent = result.success
+                        ? 'Sign-in complete. Return to the site.'
+                        : result.message;
+                }
+            })();
+        </script>
+    </body>
+</html>
