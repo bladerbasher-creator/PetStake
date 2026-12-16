@@ -1,53 +1,118 @@
 <template>
     <div class="login-roblox">
-        <div v-if="step === 'enter'" class="roblox-login">
-            <div class="login-element">
-                <div class="element-title">Roblox Username</div>
-                <div class="element-input">
-                    <input v-model="loginUsername" type="text" placeholder="ENTER YOUR ROBLOX USERNAME" />
-                </div>
-            </div>
-            <div class="roblox-info">
-                Enter your Roblox username. We'll show your avatar and ask you to confirm it's you.
-            </div>
-            <div class="roblox-buttons">
-                <button v-on:click="startVerification" class="button-action" v-bind:disabled="authSendLoginLoading === true || loginUsername === null || loginUsername.trim() === ''">
-                    <div class="button-inner">
-                        <transition name="fade" mode="out-in">
-                            <ButtonLoading v-if="authSendLoginLoading === true" />
-                            <div v-else class="inner-content">VERIFY USER</div>
-                        </transition>
-                    </div>
-                </button>
-            </div>
+        <div class="roblox-heading">
+            <h2>Verify your Roblox account</h2>
+            <p>Link your account with a one-time phrase. PetStake never asks for your Roblox password.</p>
         </div>
 
-        <div v-else-if="step === 'confirm'" class="roblox-confirm">
-            <div class="confirm-avatar">
-                <div class="confirm-avatar-image" v-if="userAvatar">
-                    <img v-bind:src="userAvatar" alt="Roblox avatar" />
+        <ol class="roblox-steps" aria-label="Roblox verification steps">
+            <li
+                v-for="(label, index) in stepLabels"
+                v-bind:key="label"
+                v-bind:class="{ 'is-current': step === index + 1, 'is-complete': step > index + 1 }"
+                v-bind:aria-current="step === index + 1 ? 'step' : null"
+            >
+                <span class="step-number">{{ index + 1 }}</span>
+                <span>{{ label }}</span>
+            </li>
+        </ol>
+
+        <section v-if="step === 1" class="roblox-panel">
+            <label class="element-title" for="roblox-username">Roblox username</label>
+            <input
+                id="roblox-username"
+                v-model="loginUsername"
+                class="roblox-input"
+                type="text"
+                autocomplete="username"
+                autocapitalize="none"
+                placeholder="Enter your Roblox username"
+                v-on:keyup.enter="startVerification"
+            />
+            <p class="roblox-info">Use your username, not your display name.</p>
+            <button
+                type="button"
+                class="button-action"
+                v-bind:disabled="authSendLoginLoading || loginUsername.trim() === ''"
+                v-on:click="startVerification"
+            >
+                <ButtonLoading v-if="authSendLoginLoading" />
+                <span v-else>Find account</span>
+            </button>
+        </section>
+
+        <section v-else-if="step === 2" class="roblox-panel">
+            <h3>Is this the right account?</h3>
+            <p class="roblox-info">Check the profile before we create your one-time phrase.</p>
+            <div class="roblox-account">
+                <img v-if="userAvatar" v-bind:src="userAvatar" alt="" class="account-avatar" />
+                <div class="account-avatar account-avatar-placeholder" v-else aria-hidden="true">@</div>
+                <div class="account-details">
+                    <strong>{{ displayName }}</strong>
+                    <span>@{{ verifiedUsername }}</span>
                 </div>
-                <div class="confirm-name">Is this you?</div>
-                <div class="confirm-username">{{ verifiedUsername }}</div>
-            </div>
-            <div class="roblox-info">
-                Place the full PetStake code in your Roblox bio and make sure it is publicly visible, then click VERIFY. The code stays the same for 15 minutes; after it expires, start again and replace it in your bio.
-            </div>
-            <div class="roblox-code">
-                <span class="roblox-code-text">{{ verificationCode }}</span>
-                <button type="button" class="roblox-code-copy" v-on:click="copyVerificationCode" aria-label="Copy verification code">COPY</button>
             </div>
             <div class="roblox-buttons">
-                <button v-on:click="verifyBio" class="button-action" v-bind:disabled="authSendLoginLoading === true || verificationCode === null">
-                    <div class="button-inner">
-                        <transition name="fade" mode="out-in">
-                            <ButtonLoading v-if="authSendLoginLoading === true" />
-                            <div v-else class="inner-content">VERIFY BIO</div>
-                        </transition>
-                    </div>
+                <button
+                    type="button"
+                    class="button-action"
+                    v-bind:disabled="authSendLoginLoading"
+                    v-on:click="confirmAccount"
+                >
+                    <ButtonLoading v-if="authSendLoginLoading" />
+                    <span v-else>Yes, this is me</span>
+                </button>
+                <button type="button" class="button-secondary" v-on:click="useDifferentAccount">
+                    No, use a different username
                 </button>
             </div>
-        </div>
+        </section>
+
+        <section v-else class="roblox-panel">
+            <div class="roblox-account compact-account">
+                <img v-if="userAvatar" v-bind:src="userAvatar" alt="" class="account-avatar" />
+                <div class="account-avatar account-avatar-placeholder" v-else aria-hidden="true">@</div>
+                <div class="account-details">
+                    <strong>{{ displayName }}</strong>
+                    <span>@{{ verifiedUsername }}</span>
+                </div>
+            </div>
+
+            <h3>Add this phrase to your Roblox About section</h3>
+            <p class="roblox-info">Save it to your profile's About section. We check the public profile automatically every 30 seconds.</p>
+
+            <div class="phrase-card">
+                <span class="phrase-label">PETSTAKE VERIFICATION PHRASE</span>
+                <div class="phrase-row">
+                    <code>{{ verificationCode }}</code>
+                    <button type="button" class="copy-button" v-on:click="copyVerificationCode">
+                        Copy
+                    </button>
+                </div>
+            </div>
+
+            <a
+                v-if="robloxProfileUrl"
+                class="profile-link"
+                v-bind:href="robloxProfileUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                Open my Roblox profile
+            </a>
+
+            <div class="check-status" role="status" aria-live="polite">
+                <span class="status-spinner" v-bind:class="{ 'is-active': isChecking }" aria-hidden="true"></span>
+                <div>
+                    <strong>{{ isChecking ? 'Checking your Roblox profile...' : 'Waiting for your phrase...' }}</strong>
+                    <span>{{ verificationStatus }}</span>
+                </div>
+            </div>
+
+            <button type="button" class="button-secondary" v-on:click="useDifferentAccount">
+                {{ verificationExpired ? 'Start again' : 'Use a different Roblox account' }}
+            </button>
+        </section>
     </div>
 </template>
 
@@ -62,47 +127,126 @@
         },
         data() {
             return {
-                loginUsername: null,
-                verifiedUsername: null,
+                stepLabels: ['Find account', 'Confirm', 'Add phrase'],
+                loginUsername: '',
+                verifiedUsername: '',
+                displayName: '',
                 userAvatar: null,
+                robloxId: null,
                 verificationCode: null,
-                step: 'enter'
+                step: 1,
+                pollTimer: null,
+                checkInProgress: false,
+                isChecking: false,
+                verificationExpired: false,
+                verificationStatus: 'We will keep checking automatically.'
             }
+        },
+        computed: {
+            ...mapGetters([
+                'authSendLoginLoading'
+            ]),
+            robloxProfileUrl() {
+                return this.robloxId ? `https://www.roblox.com/users/${encodeURIComponent(this.robloxId)}/profile` : null;
+            }
+        },
+        beforeDestroy() {
+            this.stopPolling();
         },
         methods: {
             ...mapActions([
                 'notificationShow',
-                'modalsSetShow',
                 'authSendRobloxVerifyStart',
+                'authSendRobloxVerifyCode',
                 'authSendRobloxVerifyBio'
             ]),
             async startVerification() {
-                if(this.loginUsername === null || this.loginUsername.trim() === '') {
+                const username = this.loginUsername.trim();
+                if(username === '' || this.authSendLoginLoading) {
                     return;
                 }
 
-                const data = { username: this.loginUsername.trim() };
-                const res = await this.authSendRobloxVerifyStart(data);
-                if(res !== undefined && res.success === true) {
-                    this.verifiedUsername = res.username;
-                    this.userAvatar = res.avatar;
-                    this.verificationCode = res.code;
-                    this.step = 'confirm';
+                const result = await this.authSendRobloxVerifyStart({ username });
+                if(result && result.success === true) {
+                    this.verifiedUsername = result.username;
+                    this.displayName = result.displayName || result.username;
+                    this.userAvatar = result.avatar;
+                    this.robloxId = result.robloxId;
+                    this.verificationCode = result.code;
+                    this.verificationExpired = false;
+                    this.step = 2;
                 }
             },
-            async verifyBio() {
-                if(this.verificationCode === null) {
+            async confirmAccount() {
+                if(!this.robloxId || this.authSendLoginLoading) {
                     return;
                 }
 
-                const data = { username: this.verifiedUsername, code: this.verificationCode };
-                const res = await this.authSendRobloxVerifyBio(data);
-                if(res !== undefined && res.success === true) {
-                    this.modalsSetShow(null);
+                const result = await this.authSendRobloxVerifyCode({
+                    username: this.verifiedUsername,
+                    robloxId: this.robloxId
+                });
+                if(!result || result.success !== true || !result.code) {
+                    return;
+                }
+
+                this.verificationCode = result.code;
+                this.verificationExpired = false;
+                this.step = 3;
+                this.verificationStatus = 'We will check the public profile every 30 seconds.';
+                this.pollTimer = setInterval(() => {
+                    this.verifyBio();
+                }, 30000);
+                this.verifyBio();
+            },
+            async verifyBio() {
+                if(!this.verificationCode || this.checkInProgress) {
+                    return;
+                }
+
+                this.checkInProgress = true;
+                this.isChecking = true;
+                try {
+                    const result = await this.authSendRobloxVerifyBio({
+                        username: this.verifiedUsername,
+                        code: this.verificationCode
+                    });
+                    if(result && result.success === true) {
+                        this.stopPolling();
+                    } else if(result && result.expired === true) {
+                        this.verificationExpired = true;
+                        this.verificationStatus = result.message;
+                        this.stopPolling();
+                    } else if(result && result.pending === true) {
+                        this.verificationStatus = 'Not visible yet. Make sure the About text is saved and publicly visible.';
+                    } else if(result === undefined) {
+                        this.verificationStatus = 'Could not check right now. We will try again in 30 seconds.';
+                    }
+                } finally {
+                    this.checkInProgress = false;
+                    this.isChecking = false;
+                }
+            },
+            useDifferentAccount() {
+                this.stopPolling();
+                this.loginUsername = '';
+                this.verifiedUsername = '';
+                this.displayName = '';
+                this.userAvatar = null;
+                this.robloxId = null;
+                this.verificationCode = null;
+                this.verificationExpired = false;
+                this.verificationStatus = 'We will keep checking automatically.';
+                this.step = 1;
+            },
+            stopPolling() {
+                if(this.pollTimer !== null) {
+                    clearInterval(this.pollTimer);
+                    this.pollTimer = null;
                 }
             },
             async copyVerificationCode() {
-                if(this.verificationCode === null) {
+                if(!this.verificationCode) {
                     return;
                 }
 
@@ -110,35 +254,30 @@
                     if(typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
                         await navigator.clipboard.writeText(this.verificationCode);
                     } else {
-                        const el = document.createElement('textarea');
-                        el.value = this.verificationCode;
-                        el.setAttribute('readonly', '');
-                        el.style.position = 'fixed';
-                        el.style.opacity = '0';
-                        document.body.appendChild(el);
+                        const element = document.createElement('textarea');
+                        element.value = this.verificationCode;
+                        element.setAttribute('readonly', '');
+                        element.style.position = 'fixed';
+                        element.style.opacity = '0';
+                        document.body.appendChild(element);
                         let copied = false;
                         try {
-                            el.select();
+                            element.select();
                             copied = document.execCommand('copy');
                         } finally {
-                            document.body.removeChild(el);
+                            document.body.removeChild(element);
                         }
 
-                        if(copied !== true) {
+                        if(!copied) {
                             throw new Error('Clipboard copy was unsuccessful.');
                         }
                     }
 
-                    this.notificationShow({ type: 'success', message: 'Verification code copied to clipboard.' });
+                    this.notificationShow({ type: 'success', message: 'Verification phrase copied.' });
                 } catch(error) {
-                    this.notificationShow({ type: 'error', message: 'Unable to copy verification code.' });
+                    this.notificationShow({ type: 'error', message: 'Unable to copy the verification phrase.' });
                 }
             }
-        },
-        computed: {
-            ...mapGetters([
-                'authSendLoginLoading'
-            ])
         }
     }
 </script>
@@ -148,389 +287,297 @@
         width: 100%;
         display: flex;
         flex-direction: column;
-        align-items: center;
+        gap: 20px;
+        color: #ffffff;
     }
 
-    .roblox-login,
-    .roblox-confirm {
-        width: 100%;
+    .roblox-heading {
+        text-align: center;
+    }
+
+    .roblox-heading h2 {
+        margin: 0;
+        font-size: 23px;
+        font-weight: 900;
+    }
+
+    .roblox-heading p,
+    .roblox-info {
+        margin: 8px 0 0;
+        color: #8ba2b2;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .roblox-steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin: 0;
+        padding: 0 0 16px;
+        list-style: none;
+        border-bottom: 1px solid rgba(139, 162, 178, 0.18);
+    }
+
+    .roblox-steps li {
         display: flex;
         flex-direction: column;
         align-items: center;
+        gap: 8px;
+        color: #8ba2b2;
+        font-size: 12px;
+        font-weight: 700;
     }
 
-    .login-element,
-    .roblox-info,
-    .roblox-buttons {
+    .step-number {
+        width: 30px;
+        height: 30px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #24324b;
+        color: #a7b3c4;
+    }
+
+    .roblox-steps li.is-current,
+    .roblox-steps li.is-complete {
+        color: #00d9ce;
+    }
+
+    .roblox-steps li.is-current .step-number,
+    .roblox-steps li.is-complete .step-number {
+        background: #00cbd2;
+        color: #062335;
+    }
+
+    .roblox-panel {
         width: 100%;
-        margin-top: 35px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .roblox-panel h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 800;
     }
 
     .element-title {
-        font-size: 14px;
+        color: #a7b3c4;
+        font-size: 12px;
         font-weight: 800;
-        color: #bbbfd0;
+        text-transform: uppercase;
     }
 
-    .element-input {
+    .roblox-input {
         width: 100%;
-        height: 78px;
-        position: relative;
-        margin-top: 20px;
-        padding: 1px;
-        filter: drop-shadow(0px 4px 25px rgba(15, 41, 63, 0.35));
-    }
-
-    .element-input::before {
-        content: '';
-        width: 100%;
-        height: 100%;
-        position: absolute;
-        top: 0;
-        left: 0;
-        background: linear-gradient(180deg, #04131f 0%, #223a4e 100%);
-        clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 25%, 100% 75%, calc(100% - 16px) 100%, 16px 100%, 0 75%, 0 25%);
-    }
-
-    .element-input input {
-        width: 100%;
-        height: 100%;
-        padding: 0 25px;
-        font-size: 16px;
-        font-weight: 600;
+        height: 52px;
+        box-sizing: border-box;
+        padding: 0 16px;
+        border: 1px solid #31527a;
+        border-radius: 13px;
+        outline: none;
+        background: #263650;
         color: #ffffff;
-        background-color: #072435;
-        clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 25%, 100% 75%, calc(100% - 16px) 100%, 16px 100%, 0 75%, 0 25%);
+        font: inherit;
     }
 
-    .element-input input::placeholder {
-        color: #5e768e;
+    .roblox-input:focus {
+        border-color: #00cbd2;
+        box-shadow: 0 0 0 2px rgba(0, 203, 210, 0.15);
     }
 
-    .roblox-info {
-        text-align: center;
-        font-size: 14px;
-        font-weight: 400;
-        color: #627382;
+    .roblox-account {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 13px;
+        border: 1px solid rgba(139, 162, 178, 0.18);
+        border-radius: 15px;
+        background: rgba(31, 43, 66, 0.8);
     }
 
-    .confirm-avatar {
+    .account-avatar {
+        width: 50px;
+        height: 50px;
+        flex: 0 0 50px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #15253b;
+    }
+
+    .account-avatar-placeholder {
+        display: grid;
+        place-items: center;
+        color: #00d9ce;
+        font-weight: 900;
+    }
+
+    .account-details {
+        min-width: 0;
         display: flex;
         flex-direction: column;
-        align-items: center;
-        gap: 18px;
+        gap: 4px;
+        overflow-wrap: anywhere;
     }
 
-    .confirm-avatar-image {
-        width: 150px;
-        height: 150px;
-        border-radius: 50%;
-        overflow: hidden;
-        border: 3px solid rgba(0, 255, 194, 0.6);
-        box-shadow: 0 0 0 2px rgba(2, 27, 40, 0.75), 0 20px 60px rgba(0, 255, 194, 0.12);
-        background: linear-gradient(180deg, rgba(0, 255, 194, 0.16), rgba(0, 255, 194, 0.03));
+    .account-details span {
+        color: #a7b3c4;
+        font-size: 13px;
     }
 
-    .confirm-avatar-image img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
+    .compact-account {
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+
+    .phrase-card {
+        padding: 15px;
+        border: 1px solid rgba(0, 203, 210, 0.45);
+        border-radius: 15px;
+        background: rgba(0, 203, 210, 0.08);
+    }
+
+    .phrase-label {
         display: block;
-    }
-
-    .confirm-name {
-        font-size: 18px;
+        margin-bottom: 12px;
+        color: #00d9ce;
+        font-size: 11px;
         font-weight: 900;
-        color: #ffffff;
+        letter-spacing: 0.08em;
     }
 
-    .confirm-username {
-        font-size: 16px;
-        font-weight: 700;
-        color: #00ffc2;
-    }
-
-    .roblox-code {
-        width: 100%;
-        margin-top: 20px;
-        padding: 16px 18px;
+    .phrase-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        color: #ffffff;
-        background: #03181f;
-        border: 1px solid rgba(0, 255, 194, 0.15);
-        border-radius: 18px;
-        box-sizing: border-box;
     }
 
-    .roblox-code-text {
+    .phrase-row code {
         min-width: 0;
-        flex: 1;
-        font-family: inherit;
+        color: #ffffff;
         font-size: 15px;
-        font-weight: 700;
-        letter-spacing: normal;
+        font-weight: 800;
         line-height: 1.5;
         overflow-wrap: anywhere;
     }
 
-    .roblox-code-copy {
-        flex-shrink: 0;
-        padding: 10px 12px;
-        color: #00ffc2;
-        font-size: 12px;
-        font-weight: 800;
-        background: rgba(0, 255, 194, 0.08);
-        border: 1px solid rgba(0, 255, 194, 0.3);
-        border-radius: 8px;
+    .copy-button {
+        flex: 0 0 auto;
+        padding: 9px 12px;
+        border: 1px solid rgba(139, 162, 178, 0.25);
+        border-radius: 9px;
+        background: #111b31;
+        color: #ffffff;
+        font-weight: 700;
         cursor: pointer;
     }
 
-    .roblox-code-copy:hover {
-        background: rgba(0, 255, 194, 0.16);
-    }
-
-    .roblox-code-copy:focus-visible {
-        outline: 2px solid #00ffc2;
-        outline-offset: 2px;
-    }
-
-    .roblox-buttons button {
-        width: 100%;
-        height: 54px;
-        margin-top: 35px;
-    }
-
-    .button-action .button-inner {
-        width: 100%;
-        height: 100%;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        font-size: 18px;
-        font-weight: 600;
+    .profile-link {
+        display: block;
+        padding: 13px;
+        border: 1px solid rgba(139, 162, 178, 0.18);
+        border-radius: 12px;
         color: #ffffff;
-        background: #1a4f63;
-        clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 25%, 100% 75%, calc(100% - 11px) 100%, 11px 100%, 0 75%, 0 25%);
-    }
-
-<style scoped>
-    .login-roblox {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .roblox-login {
-        width: 100%;
-    }
-
-    .login-roblox .roblox-twostep,
-    .login-roblox .roblox-cookie,
-    .login-roblox .login-element {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .login-roblox .login-element {
-        margin-top: 35px;
-    }
-
-    .login-roblox .login-element:first-child {
-        margin-top: 0;
-    }
-
-    .login-roblox .twostep-title,
-    .login-roblox .cookie-title,
-    .login-roblox .element-title {
-        font-size: 14px;
-        font-weight: 800;
-        color: #bbbfd0;
-    }
-
-    .login-roblox .twostep-input,
-    .login-roblox .cookie-input,
-    .login-roblox .element-input {
-        width: 100%;
-        height: 78px;
-        position: relative;
-        margin-top: 20px;
-        padding: 1px;
-        filter: drop-shadow(0px 4px 25px rgba(15, 41, 63, 0.35));
-    }
-
-    .login-roblox .twostep-input:before,
-    .login-roblox .cookie-input:before,
-    .login-roblox .element-input:before {
-        content: '';
-        width: 100%;
-        height: 100%;
-        position: absolute;
-        top: 0;
-        left: 0;
-        background: linear-gradient(180deg, #04131f 0%, #223a4e 100%);
-        clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 25%, 100% 75%, calc(100% - 16px) 100%, 16px 100%, 0 75%, 0 25%);
-    }
-
-    .login-roblox .twostep-input input,
-    .login-roblox .cookie-input input,
-    .login-roblox .element-input input {
-        width: 100%;
-        height: 100%;
-        padding: 0 115px 0 25px;
-        font-size: 16px;
-        font-weight: 600;
-        color: #ffffff;
-        background-color: #072435;
-        clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 25%, 100% 75%, calc(100% - 16px) 100%, 16px 100%, 0 75%, 0 25%);
-    }
-
-    .login-roblox .twostep-input input::placeholder,
-    .login-roblox .cookie-input input::placeholder,
-    .login-roblox .element-input input::placeholder {
-        color: #5e768e;
-    }
-
-    .login-roblox .roblox-info {
-        width: 100%;
-        margin-top: 35px;
         text-align: center;
-        font-size: 14px;
-        font-weight: 400;
-        color: #49687d;
-    }
-
-    .login-roblox .roblox-info button.button-terms {
-        text-decoration: underline;
-        font-size: 14px;
+        text-decoration: none;
         font-weight: 700;
-        color: #db7d48;
     }
 
-    .login-roblox .roblox-buttons {
+    .profile-link:hover {
+        border-color: #00cbd2;
+    }
+
+    .check-status {
         display: flex;
         align-items: center;
-        margin-top: 35px;
+        gap: 12px;
+        padding: 13px;
+        border-radius: 13px;
+        background: rgba(31, 43, 66, 0.8);
     }
 
-    .login-roblox button.button-toggle {
-        width: 200px;
-        height: 54px;
-        position: relative;
-        margin-right: 20px;
-        padding: 1px;
-        filter: drop-shadow(0px 1px 3px rgba(0, 0, 0, 0.35));
-        transition: filter 0.3s ease;
-        z-index: 1;
-        transition: all .2s;
-    }
-    .login-roblox button.button-toggle:hover {
-        transition-duration: .2s;
-        opacity: .8;
-    }
-    .login-roblox button.button-toggle:active {
-        transition-duration: .2s;
-        scale: .9;
-    }
-
-    .login-roblox button.button-toggle.button-active {
-        filter: drop-shadow(0px 4px 25px rgba(1, 230, 169, 0.15))
-                drop-shadow(0px 2px 25px rgba(15, 41, 63, 0.35));
-    }
-
-    .login-roblox button.button-action {
-        width: 180px;
-        height: 54px;
-        position: relative;
-        filter: drop-shadow(0px 1px 3px rgba(0, 0, 0, 0.35)) drop-shadow(0px 4px 25px rgba(1, 230, 169, 0.15));
-        transition: all .2s;
-    }
-    .login-roblox button.button-action:hover {
-        transition-duration: .2s;
-        opacity: .8;
-    }
-    .login-roblox button.button-action:active {
-        transition-duration: .2s;
-        scale: .9;
-    }
-
-    .login-roblox button.button-toggle::before {
-        content: '';
-        width: 100%;
-        height: 100%;
-        position: absolute;
-        top: 0;
-        left: 0;
-        background-color: #1a4f63;
-        clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 25%, 100% 75%, calc(100% - 11px) 100%, 11px 100%, 0 75%, 0 25%);
-        z-index: -1;
-    }
-
-    .login-roblox button.button-toggle.button-active::before {
-        background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #01e0a3 100%);
-    }
-
-    .login-roblox button.button-toggle::after {
-        content: '';
-        width: calc(100% - 2px);
-        height: calc(100% - 2px);
-        position: absolute;
-        top: 1px;
-        left: 1px;
-        background-color: #07243a;
-        clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 25%, 100% 75%, calc(100% - 11px) 100%, 11px 100%, 0 75%, 0 25%);
-        z-index: -1;
-    }
-
-    .login-roblox button.button-toggle .button-inner,
-    .login-roblox button.button-action .button-inner {
-        width: 100%;
-        height: 100%;
+    .check-status > div {
         display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 18px;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .check-status span:not(.status-spinner) {
+        color: #a7b3c4;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .status-spinner {
+        width: 18px;
+        height: 18px;
+        flex: 0 0 18px;
+        border: 2px solid rgba(0, 203, 210, 0.2);
+        border-top-color: #00cbd2;
+        border-radius: 50%;
+    }
+
+    .status-spinner.is-active {
+        animation: spin 0.8s linear infinite;
+    }
+
+    .roblox-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .button-action,
+    .button-secondary {
+        width: 100%;
+        min-height: 48px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        font: inherit;
         font-weight: 800;
-        clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 25%, 100% 75%, calc(100% - 11px) 100%, 11px 100%, 0 75%, 0 25%);
+        cursor: pointer;
     }
 
-    .login-roblox button.button-toggle .button-inner {
-        color: #bbbfd0;
-        background-color: #1a4f63;
-    }
-
-    .login-roblox button.button-toggle.button-active .button-inner {
-        color: #00ffc2;
-        background: radial-gradient(60% 60% at 50% 50%, rgba(0, 255, 194, 0.2) 0%, rgba(0, 0, 0, 0) 100%),
-                    linear-gradient(255deg, rgba(0, 255, 194, 0.05) 0%, rgba(0, 170, 109, 0.05) 100%);
-    }
-
-    .login-roblox button.button-action .button-inner {
+    .button-action {
+        border: 0;
+        background: #1760ed;
         color: #ffffff;
-        background: linear-gradient(250deg, #00ffc2 0%, #00aa6d 100%);
+    }
+
+    .button-action:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .button-secondary {
+        border: 1px solid rgba(139, 162, 178, 0.18);
+        background: transparent;
+        color: #a7b3c4;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
     }
 
     @media only screen and (max-width: 430px) {
+        .roblox-heading h2 {
+            font-size: 20px;
+        }
 
-        .login-roblox .roblox-buttons {
-            width: 100%;
+        .phrase-row {
+            align-items: flex-start;
             flex-direction: column;
         }
 
-        .login-roblox button.button-toggle,
-        .login-roblox button.button-action {
-            width: 100%;
+        .copy-button {
+            align-self: flex-end;
         }
-
-        .login-roblox button.button-toggle {
-            margin-bottom: 10px;
-            margin-right: 0;
-        }
-
     }
 </style>

@@ -100,6 +100,43 @@ module.exports = () => {
 
             const userRoblox = await authRobloxLookupUserByUsername(proxyString, username);
             const userAvatar = await authRobloxGetAvatar(proxyString, userRoblox.id);
+            res.status(200).json({ success: true, username: userRoblox.name, robloxId: userRoblox.id, avatar: userAvatar });
+        } catch(err) {
+            res.status(500).json({ success: false, error: { type: 'error', message: err.message } });
+        }
+    });
+
+    // @desc    Create a phrase after the user confirms their Roblox account
+    // @route   POST /auth/roblox/verify-code
+    // @access  Public
+    router.post('/verify-code', [rateLimiterStrictMiddleware, authorizeUser(false)], async(req, res) => {
+        try {
+            if(req.body.username === undefined || typeof req.body.username !== 'string' || req.body.username.trim().length < 3) {
+                throw new Error('Your provided username is invalid.');
+            }
+            if(req.body.robloxId === undefined || !validator.isInt(String(req.body.robloxId), { min: 1 })) {
+                throw new Error('The confirmed Roblox account is invalid. Find the account again and retry.');
+            }
+
+            const username = req.body.username.trim();
+            const robloxId = String(req.body.robloxId);
+
+            const userIp = req.headers['cf-connecting-ip'] || req.socket.remoteAddress;
+            const userLocation = req.headers['cf-ipcountry'] || 'XX';
+
+            let proxyString = null;
+            try {
+                const proxy = await requestGetProxy(userIp, userLocation);
+                proxyString = `http://${proxy.username}:${proxy.password}@${proxy.proxy_address}:${proxy.port}`;
+            } catch(err) {
+                console.warn('Proxy unavailable, falling back to direct Roblox requests:', err.message);
+            }
+
+            const userRoblox = await authRobloxLookupUserByUsername(proxyString, username);
+            if(String(userRoblox.id) !== robloxId) {
+                throw new Error('The Roblox account changed. Find the account again and retry.');
+            }
+
             const tokenQuery = { type: 'robloxVerify', username: username.toLowerCase() };
             const existingToken = await Token.findOne(tokenQuery).lean();
             const reuseToken = isRobloxVerificationTokenActive(existingToken);
@@ -114,7 +151,7 @@ module.exports = () => {
                 );
             }
 
-            res.status(200).json({ success: true, username: userRoblox.name, robloxId: userRoblox.id, avatar: userAvatar, code: code });
+            res.status(200).json({ success: true, username: userRoblox.name, robloxId: userRoblox.id, code: code });
         } catch(err) {
             res.status(500).json({ success: false, error: { type: 'error', message: err.message } });
         }
@@ -151,7 +188,11 @@ module.exports = () => {
                 throw new Error('Verification code does not match.');
             }
             if(!isRobloxVerificationTokenActive(tokenDatabase)) {
-                throw new Error('Verification code expired. Start verification again to get a new code.');
+                return res.status(200).json({
+                    success: false,
+                    expired: true,
+                    message: 'This phrase expired. Start again to get a new one.'
+                });
             }
 
             const userRoblox = await authRobloxLookupUserByUsername(proxyString, username);
@@ -160,7 +201,11 @@ module.exports = () => {
                 .filter((value) => typeof value === 'string')
                 .join('\n');
             if(!robloxBioContainsCode(profileBio, code)) {
-                throw new Error('Roblox is not returning this code from your public bio. Make sure the bio is visible to others, then retry after Roblox updates it.');
+                return res.status(200).json({
+                    success: false,
+                    pending: true,
+                    message: 'The phrase is not visible in the public Roblox profile yet.'
+                });
             }
 
             const userAvatar = await authRobloxGetAvatar(proxyString, userRoblox.id);

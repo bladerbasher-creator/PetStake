@@ -315,7 +315,11 @@ const authRobloxGetProfile = (proxy, userId) => {
                 const profileResponse = await fetch('https://apis.roblox.com/profile-platform-api/v1/profiles/get', {
                     ...fetchOptions,
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Cache-Control': 'no-cache',
+                        'Pragma': 'no-cache'
+                    },
                     body: JSON.stringify({
                         profileId: String(userId),
                         profileType: 'User',
@@ -332,7 +336,13 @@ const authRobloxGetProfile = (proxy, userId) => {
                 console.warn('Roblox profile-platform API failed; falling back to users API:', err.message);
             }
 
-            let response = await fetch(`https://users.roblox.com/v1/users/${userId}`, fetchOptions);
+            let response = await fetch(`https://users.roblox.com/v1/users/${userId}`, {
+                ...fetchOptions,
+                headers: {
+                    'Cache-Control': 'no-cache',
+                    'Pragma': 'no-cache'
+                }
+            });
             if(response.ok) {
                 response = await response.json();
                 if(typeof profileDescription === 'string' && profileDescription.trim().length > 0) {
