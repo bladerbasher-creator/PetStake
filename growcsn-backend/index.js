@@ -79,8 +79,16 @@ const init = async () => {
   const frontendBuildExists = fs.existsSync(frontendBuildPath);
   console.log(`Frontend build path: ${frontendBuildPath} exists=${frontendBuildExists}`);
   if (frontendBuildExists) {
-    // Serve built frontend with long cache headers for static assets
-    app.use(express.static(frontendBuildPath, { maxAge: "30d" }));
+    app.use(
+      express.static(frontendBuildPath, {
+        maxAge: "30d",
+        setHeaders(res, filePath) {
+          if (path.extname(filePath).toLowerCase() === ".html") {
+            res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+          }
+        },
+      })
+    );
 
     app.get("/*", (req, res) => {
       res.sendFile(path.join(frontendBuildPath, "index.html"));
