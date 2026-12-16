@@ -2,6 +2,7 @@ const validator = require('validator');
 const { randomInt } = require('crypto');
 const express = require('express');
 const router = express.Router();
+const robloxBioContainsCode = require('../../../utils/auth/robloxBioVerification');
 
 const verificationWords = [
     'amber', 'anchor', 'apple', 'arrow', 'autumn', 'bamboo', 'beacon', 'berry',
@@ -145,7 +146,10 @@ module.exports = () => {
 
             const userRoblox = await authRobloxLookupUserByUsername(proxyString, username);
             const userProfile = await authRobloxGetProfile(proxyString, userRoblox.id);
-            if(typeof userProfile.description !== 'string' || userProfile.description.indexOf(code) === -1) {
+            const profileBio = [userProfile.description, userProfile.blurb]
+                .filter((value) => typeof value === 'string')
+                .join('\n');
+            if(!robloxBioContainsCode(profileBio, code)) {
                 throw new Error('Verification code was not found in your Roblox bio.');
             }
 
