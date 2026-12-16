@@ -21,10 +21,6 @@ services:
         value: https://petstake.org
       - key: SERVER_BACKEND_URL
         value: https://petstake.org
-      - key: ROBLOX_OAUTH_CLIENT_ID
-        sync: false
-      - key: ROBLOX_OAUTH_CLIENT_SECRET
-        sync: false
       - key: VUE_APP_BACKEND_URL
         value: https://petstake.org
       - key: VUE_APP_SOCKET_URL

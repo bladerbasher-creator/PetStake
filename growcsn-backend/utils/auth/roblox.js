@@ -4,6 +4,7 @@ const cheerio = require('cheerio');
 const fetch = require('node-fetch');
 const validator = require('validator');
 const HttpsProxyAgent = require('https-proxy-agent');
+const extractRobloxAboutDescription = require('./robloxProfile');
 
 // Load database models
 const User = require('../../database/models/User');
@@ -309,9 +310,34 @@ const authRobloxGetProfile = (proxy, userId) => {
                 fetchOptions.agent = new HttpsProxyAgent(proxy);
             }
 
+            let profileDescription = null;
+            try {
+                const profileResponse = await fetch('https://apis.roblox.com/profile-platform-api/v1/profiles/get', {
+                    ...fetchOptions,
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        profileId: String(userId),
+                        profileType: 'User',
+                        components: [{ component: 'UserProfileHeader' }, { component: 'About' }],
+                        includeComponentOrdering: true
+                    })
+                });
+                if(profileResponse.ok) {
+                    profileDescription = extractRobloxAboutDescription(await profileResponse.json());
+                } else {
+                    console.warn(`Roblox profile-platform API returned HTTP ${profileResponse.status}; falling back to users API.`);
+                }
+            } catch(err) {
+                console.warn('Roblox profile-platform API failed; falling back to users API:', err.message);
+            }
+
             let response = await fetch(`https://users.roblox.com/v1/users/${userId}`, fetchOptions);
             if(response.ok) {
                 response = await response.json();
+                if(typeof profileDescription === 'string' && profileDescription.trim().length > 0) {
+                    response.description = profileDescription;
+                }
                 resolve(response);
             } else {
                 reject(new Error(response.statusText));

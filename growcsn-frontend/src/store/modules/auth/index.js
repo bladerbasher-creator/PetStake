@@ -311,28 +311,63 @@ const actions = {
             commit('auth_set_send_login_loading', false);
         }
     },
-    authAcceptRobloxOAuth({ commit, dispatch }, data) {
-        if(data === null || typeof data !== 'object' || typeof data.token !== 'string' || data.token.length === 0 || data.user === null || typeof data.user !== 'object') {
-            dispatch('notificationShow', {
-                type: 'error',
-                message: 'Roblox sign-in returned invalid account data. Please try again.'
-            });
-            return false;
+    async authSendRobloxVerifyStart({ getters, commit, dispatch }, data) {
+        if(getters.authSendLoginLoading === true) { return; }
+        commit('auth_set_send_login_loading', true);
+
+        try {
+            const res = await axios.post('/auth/roblox/verify-start', data);
+            return res.data;
+        } catch(err) {
+            if(err.response !== undefined && err.response !== null && err.response.data && err.response.data.error) {
+                dispatch('notificationShow', err.response.data.error);
+            } else {
+                dispatch('notificationShow', {
+                    type: 'error',
+                    message: 'Could not reach the server. Please check your connection and try again.'
+                });
+            }
+        } finally {
+            commit('auth_set_send_login_loading', false);
         }
+    },
+    async authSendRobloxVerifyBio({ getters, commit, dispatch }, data) {
+        if(getters.authSendLoginLoading === true) { return; }
+        commit('auth_set_send_login_loading', true);
 
-        localStorage.setItem('token', data.token);
-        axios.defaults.headers.common['x-auth-token'] = data.token;
-        commit('auth_set_token', data.token);
-        commit('auth_set_user', data.user);
-        dispatch('socketConnectGeneral');
-        dispatch('socketConnectCashier');
+        try {
+            const res = await axios.post('/auth/roblox/verify-bio', data);
+            if(res.data.success) {
+                commit('auth_set_user', res.data.user);
 
-        if(data.user.rank === 'admin' || data.user.rank === 'mod') {
-            dispatch('socketConnectAdmin');
+                if(res.data.token !== undefined) {
+                    localStorage.setItem('token', res.data.token);
+                    axios.defaults.headers.common['x-auth-token'] = res.data.token;
+
+                    commit('auth_set_token', res.data.token);
+                    dispatch('socketConnectGeneral');
+                    dispatch('socketConnectCashier');
+
+                    if(res.data.user.rank === 'admin' || res.data.user.rank === 'mod') {
+                        dispatch('socketConnectAdmin');
+                    }
+                }
+
+                dispatch('modalsSetShow', null);
+            }
+            return res.data;
+        } catch(err) {
+            if(err.response !== undefined && err.response !== null && err.response.data && err.response.data.error) {
+                dispatch('notificationShow', err.response.data.error);
+            } else {
+                dispatch('notificationShow', {
+                    type: 'error',
+                    message: 'Could not reach the server. Please check your connection and try again.'
+                });
+            }
+        } finally {
+            commit('auth_set_send_login_loading', false);
         }
-
-        dispatch('modalsSetShow', null);
-        return true;
     },
     authLogoutUser({ commit }) {
         localStorage.removeItem('token');
