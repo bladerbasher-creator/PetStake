@@ -150,7 +150,7 @@ module.exports = () => {
                 .filter((value) => typeof value === 'string')
                 .join('\n');
             if(!robloxBioContainsCode(profileBio, code)) {
-                throw new Error('Verification code was not found in your Roblox bio.');
+                throw new Error('Roblox is not returning this code from your public bio. Make sure the bio is visible to others, then retry after Roblox updates it.');
             }
 
             const userAvatar = await authRobloxGetAvatar(proxyString, userRoblox.id);
