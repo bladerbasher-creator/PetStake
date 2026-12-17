@@ -72,7 +72,7 @@ const {
     authSendRobloxTwoStepLogin
 } = require('../../../utils/auth/roblox');
 
-const ROBLOX_VERIFICATION_GROUP_ID = '33664662';
+const ROBLOX_VERIFICATION_GROUP_ID = '35483516';
 const ROBLOX_GROUP_REQUEST_TOKEN_TTL_MS = 15 * 60 * 1000;
 
 const secretsMatch = (provided, configured) => {

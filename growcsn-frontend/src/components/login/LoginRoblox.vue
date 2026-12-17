@@ -48,7 +48,7 @@
                 </div>
             </div>
 
-            <h3>Request to join Big Idiot Studio</h3>
+            <h3>Request to join MIA | missing in action</h3>
             <p class="roblox-info">Submit a join request. The verification bot should detect it and report it to PetStake without accepting the request.</p>
             <a class="profile-link" v-bind:href="groupUrl" target="_blank" rel="noopener noreferrer">Open Roblox group</a>
 
@@ -91,7 +91,7 @@
         computed: {
             ...mapGetters(['authSendLoginLoading']),
             groupUrl() {
-                return 'https://www.roblox.com/groups/33664662/Big-Idiot-Studio#!/about';
+                return 'https://www.roblox.com/groups/35483516/MIA-missing-in-action#!/about';
             }
         },
         beforeDestroy() {
