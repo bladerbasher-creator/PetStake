@@ -12,6 +12,10 @@
         <div class="settings-section">
             <div class="section-title">Chat</div>
             <AdminSettingsToggle name="Enabled" setting="chat.enabled" />
+            <div class="admin-settings-input">
+                <label class="input-name" for="artificial-users">Artificial Users</label>
+                <input id="artificial-users" v-model.number="artificialUsers" v-on:change="saveArtificialUsers" type="number" min="0" max="100000" step="1" />
+            </div>
         </div>
         <div class="settings-section">
             <div class="section-title">Games</div>
@@ -67,6 +71,7 @@
 </template>
 
 <script>
+    import { mapActions, mapGetters } from 'vuex';
     import AdminSettingsToggle from '@/components/admin/AdminSettingsToggle';
     import AdminSettingsSelect from '@/components/admin/AdminSettingsSelect';
     import AdminAllowedPets from '@/components/admin/AdminAllowedPets';
@@ -78,9 +83,36 @@
             AdminSettingsSelect,
             // allowed pets management
             AdminAllowedPets
-        }
-        ,
+        },
+        data() {
+            return {
+                artificialUsers: 0
+            }
+        },
+        computed: {
+            ...mapGetters(['generalSettings'])
+        },
+        watch: {
+            generalSettings: {
+                handler(settings) {
+                    const value = settings.chat && settings.chat.artificialUsers;
+                    if(value !== undefined && value !== null) {
+                        this.artificialUsers = value;
+                    }
+                },
+                deep: true,
+                immediate: true
+            }
+        },
         methods: {
+            ...mapActions(['adminSendSettingValueSocket']),
+            saveArtificialUsers() {
+                const value = Number(this.artificialUsers);
+                if(!Number.isInteger(value) || value < 0 || value > 100000) {
+                    return;
+                }
+                this.adminSendSettingValueSocket({ setting: 'chat.artificialUsers', value: value });
+            },
             openAllowedPets() {
                 this.$store.dispatch('modalsSetShow', 'AdminAllowedPets');
             }
@@ -206,5 +238,31 @@
 .admin-settings-toggle button.button-active::after {
     transform: translate(20px, 0);
     background: linear-gradient(255deg, #00ffc2 0%, #00aa6d 100%);
+}
+.admin-settings-input {
+    width: 100%;
+    height: 47px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    padding: 0 10px;
+    border-radius: 5px;
+    background-color: rgba(19, 66, 88, 0.3);
+}
+.admin-settings-input .input-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #bbbfd0;
+}
+.admin-settings-input input {
+    width: 70px;
+    height: 33px;
+    padding: 0 8px;
+    border: 1px solid rgba(139, 172, 200, 0.25);
+    border-radius: 4px;
+    outline: none;
+    color: #ffffff;
+    background: #072435;
 }
 </style>

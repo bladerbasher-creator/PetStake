@@ -100,7 +100,9 @@
         },
         data() {
             return {
-                chatMessage: ''
+                chatMessage: '',
+                artificialUsersDisplay: 0,
+                artificialUsersTimer: null
             }
         },
         methods: {
@@ -118,6 +120,32 @@
                 'generalGetUserInfoSocket',
                 'generalSendRainCreateSocket'
             ]),
+            chatUpdateArtificialUsers() {
+                const base = Number(this.generalSettings.chat && this.generalSettings.chat.artificialUsers || 0);
+                if(base <= 0) {
+                    this.artificialUsersDisplay = 0;
+                    if(this.artificialUsersTimer !== null) {
+                        clearTimeout(this.artificialUsersTimer);
+                        this.artificialUsersTimer = null;
+                    }
+                    return;
+                }
+
+                const minimum = Math.floor(base * 0.7);
+                const maximum = Math.ceil(base * 1.3);
+                if(this.artificialUsersDisplay <= 0) {
+                    this.artificialUsersDisplay = Math.floor(Math.random() * (maximum - minimum + 1)) + minimum;
+                } else {
+                    const change = Math.floor(Math.random() * 3) - 1;
+                    this.artificialUsersDisplay = Math.max(minimum, Math.min(maximum, this.artificialUsersDisplay + change));
+                }
+
+                if(this.artificialUsersTimer !== null) {
+                    clearTimeout(this.artificialUsersTimer);
+                }
+                const nextUpdate = 45000 + Math.floor(Math.random() * 75001);
+                this.artificialUsersTimer = setTimeout(() => this.chatUpdateArtificialUsers(), nextUpdate);
+            },
             chatScrollToBottom() {
                 this.$nextTick(() => {
                     let container = this.$refs.chatMessages;
@@ -224,10 +252,17 @@
                     online = online + value;
                 }
 
-                return online;
+                return online + this.artificialUsersDisplay;
             }
         },
         watch: {
+            generalSettings: {
+                handler() {
+                    this.chatUpdateArtificialUsers();
+                },
+                deep: true,
+                immediate: true
+            },
             'chatMessages.data': {
                 handler(state, oldState) {
                     const message = this.chatMessages.data[this.chatMessages.data.length - 1];
@@ -256,6 +291,12 @@
         },
         mounted() {
             this.chatScrollToBottom();
+            this.chatUpdateArtificialUsers();
+        },
+        beforeDestroy() {
+            if(this.artificialUsersTimer !== null) {
+                clearTimeout(this.artificialUsersTimer);
+            }
         }
     }
 </script>

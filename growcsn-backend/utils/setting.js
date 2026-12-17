@@ -23,6 +23,7 @@ const settingInitDatabase = async () => {
                 chat: {
                     mode: 'normal',
                     enabled: false,
+                    artificialUsers: 0,
                     rooms: {
                         'en.enabled': true,
                         'tr.enabled': true,
@@ -79,6 +80,10 @@ const settingInitDatabase = async () => {
             await Setting.updateOne({ _id: settings._id }, { $set: { 'games.dice.enabled': true } });
         }
 
+        if(settings.chat.artificialUsers === undefined || settings.chat.artificialUsers === null) {
+            settings.chat.artificialUsers = 0;
+            await Setting.updateOne({ _id: settings._id }, { $set: { 'chat.artificialUsers': 0 } });
+        }
         if (settings.general.rain.duration === undefined || settings.general.rain.duration === null) {
             settings.general.rain.duration = 2;
         }

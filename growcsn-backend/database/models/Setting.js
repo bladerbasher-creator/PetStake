@@ -16,6 +16,7 @@ const settingSchema = new mongoose.Schema({
     chat: {
         mode: { type: String },
         enabled: { type: Boolean },
+        artificialUsers: { type: Number, default: 0 },
         rooms: {
             en: { enabled: { type: Boolean } },
             tr: { enabled: { type: Boolean } },
