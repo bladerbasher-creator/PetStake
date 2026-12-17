@@ -49,7 +49,7 @@
             </div>
 
             <h3>Request to join MIA | missing in action</h3>
-            <p class="roblox-info">Submit a join request and wait for it to be accepted. PetStake will verify accepted group membership.</p>
+            <p class="roblox-info">Submit a join request and wait for it to be accepted within {{ secondsRemaining }} seconds. PetStake will verify accepted group membership.</p>
             <a class="profile-link" v-bind:href="groupUrl" target="_blank" rel="noopener noreferrer">Open Roblox group</a>
 
             <div class="check-status" role="status" aria-live="polite">
@@ -82,8 +82,12 @@
                 robloxId: null,
                 step: 1,
                 pollTimer: null,
+                countdownTimer: null,
                 checkInProgress: false,
                 isChecking: false,
+                session: null,
+                expiresAt: null,
+                secondsRemaining: 180,
                 verificationStatus: 'PetStake checks accepted group membership every 5 seconds.'
             }
         },
@@ -100,6 +104,7 @@
             ...mapActions([
                 'notificationShow',
                 'authSendRobloxVerifyStart',
+                'authSendRobloxVerifyGroupStart',
                 'authSendRobloxVerifyGroup'
             ]),
             async startVerification() {
@@ -117,10 +122,33 @@
                     this.step = 2;
                 }
             },
-            confirmAccount() {
+            async confirmAccount() {
+                if(this.authSendLoginLoading) {
+                    return;
+                }
+
+                const result = await this.authSendRobloxVerifyGroupStart({
+                    username: this.verifiedUsername,
+                    robloxId: this.robloxId
+                });
+                if(!result || result.success !== true || !result.session) {
+                    return;
+                }
+
+                this.session = result.session;
+                this.expiresAt = result.expiresAt;
+                this.secondsRemaining = 180;
                 this.step = 3;
+                this.countdownTimer = setInterval(() => this.updateCountdown(), 1000);
                 this.pollTimer = setInterval(() => this.verifyGroup(), 5000);
                 this.verifyGroup();
+            },
+            updateCountdown() {
+                this.secondsRemaining = Math.max(0, Math.ceil((this.expiresAt - Date.now()) / 1000));
+                if(this.secondsRemaining === 0) {
+                    this.stopPolling();
+                    this.verificationStatus = 'The 3-minute join window expired.';
+                }
             },
             async verifyGroup() {
                 if(this.checkInProgress) {
@@ -132,12 +160,16 @@
                 try {
                     const result = await this.authSendRobloxVerifyGroup({
                         username: this.verifiedUsername,
-                        robloxId: this.robloxId
+                        robloxId: this.robloxId,
+                        session: this.session
                     });
                     if(result && result.success === true) {
                         this.stopPolling();
+                    } else if(result && result.expired === true) {
+                        this.stopPolling();
+                        this.verificationStatus = result.message;
                     } else if(result && result.pending === true) {
-                        this.verificationStatus = 'No accepted membership yet. Wait for the join request to be accepted.';
+                        this.verificationStatus = 'No accepted membership yet. Join within the 3-minute window.';
                     } else if(result === undefined) {
                         this.verificationStatus = 'Could not check right now. We will try again in 5 seconds.';
                     }
@@ -153,10 +185,16 @@
                 this.displayName = '';
                 this.userAvatar = null;
                 this.robloxId = null;
+                this.session = null;
+                this.expiresAt = null;
                 this.verificationStatus = 'PetStake checks accepted group membership every 5 seconds.';
                 this.step = 1;
             },
             stopPolling() {
+                if(this.countdownTimer !== null) {
+                    clearInterval(this.countdownTimer);
+                    this.countdownTimer = null;
+                }
                 if(this.pollTimer !== null) {
                     clearInterval(this.pollTimer);
                     this.pollTimer = null;

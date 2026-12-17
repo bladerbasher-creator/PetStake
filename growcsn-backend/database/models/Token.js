@@ -4,6 +4,7 @@ const tokenSchema = new mongoose.Schema({
     token: { type: String },
     type: { type: String },
     username: { type: String },
+    robloxId: { type: String },
     user: { type: mongoose.Schema.ObjectId, ref: 'User' },
     updatedAt: { type: Date, default: Date.now },
     createdAt: { type: Date, default: Date.now }

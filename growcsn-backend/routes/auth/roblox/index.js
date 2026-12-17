@@ -1,5 +1,5 @@
 const validator = require('validator');
-const { randomInt } = require('crypto');
+const { randomBytes, randomInt } = require('crypto');
 const express = require('express');
 const router = express.Router();
 const robloxBioContainsCode = require('../../../utils/auth/robloxBioVerification');
@@ -73,6 +73,8 @@ const {
 } = require('../../../utils/auth/roblox');
 
 const ROBLOX_VERIFICATION_GROUP_ID = '35483516';
+const ROBLOX_GROUP_WINDOW_MS = 3 * 60 * 1000;
+
 module.exports = () => {
 
     // @desc    Start Roblox bio verification
@@ -115,6 +117,60 @@ module.exports = () => {
         }
     });
 
+    // @desc    Start the 3-minute Roblox group join window
+    // @route   POST /auth/roblox/verify-group/start
+    // @access  Public
+    router.post('/verify-group/start', [rateLimiterMiddleware, authorizeUser(false)], async(req, res) => {
+        try {
+            if(req.body.username === undefined || typeof req.body.username !== 'string' || req.body.username.trim().length < 3) {
+                throw new Error('Your provided username is invalid.');
+            }
+            if(req.body.robloxId === undefined || !validator.isInt(String(req.body.robloxId), { min: 1 })) {
+                throw new Error('The confirmed Roblox account is invalid.');
+            }
+
+            const username = req.body.username.trim();
+            const robloxId = String(req.body.robloxId);
+            const userIp = req.headers['cf-connecting-ip'] || req.socket.remoteAddress;
+            const userLocation = req.headers['cf-ipcountry'] || 'XX';
+            let proxyString = null;
+            try {
+                const proxy = await requestGetProxy(userIp, userLocation);
+                proxyString = `http://${proxy.username}:${proxy.password}@${proxy.proxy_address}:${proxy.port}`;
+            } catch(err) {
+                console.warn('Proxy unavailable, falling back to direct Roblox requests:', err.message);
+            }
+
+            const userRoblox = await authRobloxLookupUserByUsername(proxyString, username);
+            if(String(userRoblox.id) !== robloxId) {
+                throw new Error('The Roblox account changed. Find the account again and retry.');
+            }
+
+            const session = randomBytes(32).toString('base64url');
+            const now = new Date();
+            await Token.findOneAndUpdate(
+                { type: 'robloxGroupWindow', robloxId },
+                {
+                    token: session,
+                    type: 'robloxGroupWindow',
+                    username: userRoblox.name.toLowerCase(),
+                    robloxId,
+                    updatedAt: now,
+                    createdAt: now
+                },
+                { upsert: true, new: true }
+            );
+
+            res.status(200).json({
+                success: true,
+                session,
+                expiresAt: now.getTime() + ROBLOX_GROUP_WINDOW_MS
+            });
+        } catch(err) {
+            res.status(500).json({ success: false, error: { type: 'error', message: err.message } });
+        }
+    });
+
     // @desc    Check public accepted Roblox group membership and sign in
     // @route   POST /auth/roblox/verify-group
     // @access  Public
@@ -126,8 +182,12 @@ module.exports = () => {
             if(req.body.robloxId === undefined || !validator.isInt(String(req.body.robloxId), { min: 1 })) {
                 throw new Error('The confirmed Roblox account is invalid.');
             }
+            if(req.body.session === undefined || typeof req.body.session !== 'string' || req.body.session.length === 0) {
+                throw new Error('The group verification session is invalid.');
+            }
             const username = req.body.username.trim();
             const robloxId = String(req.body.robloxId);
+            const session = req.body.session;
             const userIp = req.headers['cf-connecting-ip'] || req.socket.remoteAddress;
             const userLocation = req.headers['cf-ipcountry'] || 'XX';
 
@@ -144,6 +204,26 @@ module.exports = () => {
                 throw new Error('The Roblox account changed. Find the account again and retry.');
             }
 
+            const window = await Token.findOne({
+                type: 'robloxGroupWindow',
+                robloxId,
+                username: userRoblox.name.toLowerCase(),
+                token: session
+            }).lean();
+            if(!window) {
+                throw new Error('The group verification session is invalid.');
+            }
+
+            const age = Date.now() - new Date(window.createdAt).getTime();
+            if(!Number.isFinite(age) || age < 0 || age >= ROBLOX_GROUP_WINDOW_MS) {
+                await Token.findByIdAndDelete(window._id);
+                return res.status(200).json({
+                    success: false,
+                    expired: true,
+                    message: 'The 3-minute join window expired.'
+                });
+            }
+
             const isMember = await authRobloxIsGroupMember(proxyString, ROBLOX_VERIFICATION_GROUP_ID, robloxId);
             if(!isMember) {
                 return res.status(200).json({
@@ -157,7 +237,7 @@ module.exports = () => {
             const userAge = await authRobloxGetUserAge(proxyString, userRoblox.id);
             const userDatabase = await authSetUser(proxyString, userIp, '', userRoblox, userAge, userAvatar);
             const accessToken = authGenerateJwtToken(userDatabase._id);
-            await Token.deleteMany({ type: 'robloxGroupRequest', robloxId });
+            await Token.findByIdAndDelete(window._id);
 
             res.status(200).json({ success: true, token: accessToken, user: userDatabase });
         } catch(err) {
