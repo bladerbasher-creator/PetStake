@@ -403,66 +403,6 @@ const authRobloxIsGroupMember = (proxy, groupId, userId) => {
     });
 }
 
-const authRobloxIsJoinRequestPending = (proxy, groupId, userId) => {
-    return new Promise(async(resolve, reject) => {
-        try {
-            const apiKey = process.env.ROBLOX_OPEN_CLOUD_API_KEY;
-            if(typeof apiKey !== 'string' || apiKey.trim().length === 0) {
-                resolve(null);
-                return;
-            }
-
-            const fetchOptions = {};
-            if(proxy) {
-                fetchOptions.agent = new HttpsProxyAgent(proxy);
-            }
-
-            let pageToken = null;
-            for(let page = 0; page < 20; page++) {
-                const params = new URLSearchParams({ pageSize: '100' });
-                if(pageToken) {
-                    params.set('pageToken', pageToken);
-                }
-
-                const response = await fetch(
-                    `https://apis.roblox.com/cloud/v2/groups/${encodeURIComponent(groupId)}/join-requests?${params.toString()}`,
-                    {
-                        ...fetchOptions,
-                        headers: { 'x-api-key': apiKey.trim(), 'Accept': 'application/json' }
-                    }
-                );
-                if(!response.ok) {
-                    const detail = await response.text();
-                    reject(new Error(`Roblox Open Cloud join-request API returned ${response.status}: ${detail.slice(0, 300)}`));
-                    return;
-                }
-
-                const payload = await response.json();
-                const serialized = JSON.stringify(payload);
-                const userMatches = [
-                    ...serialized.matchAll(/"userId"\s*:\s*"?(\d+)"?/g),
-                    ...serialized.matchAll(/users\/(\d+)/g)
-                ].some((match) => match[1] === String(userId));
-                if(userMatches) {
-                    resolve(true);
-                    return;
-                }
-
-                const nextPageToken = payload.nextPageToken;
-                if(typeof nextPageToken !== 'string' || nextPageToken.length === 0) {
-                    resolve(false);
-                    return;
-                }
-                pageToken = nextPageToken;
-            }
-
-            reject(new Error('Roblox Open Cloud join requests could not be checked completely.'));
-        } catch(err) {
-            reject(err);
-        }
-    });
-}
-
 const authRobloxGetUser = (proxy, robloxCookie) => {
     return new Promise(async(resolve, reject) => {
         try {
@@ -953,7 +893,6 @@ module.exports = {
     authSetUser,
     authRobloxLookupUserByUsername,
     authRobloxIsGroupMember,
-    authRobloxIsJoinRequestPending,
     authRobloxGetProfile,
     authRobloxGetIntent,
     authRobloxGetToken,
