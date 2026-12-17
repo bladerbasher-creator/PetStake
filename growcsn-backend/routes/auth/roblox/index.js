@@ -56,6 +56,7 @@ const {
     authSetUser,
     authRobloxLookupUserByUsername,
     authRobloxIsGroupMember,
+    authRobloxIsJoinRequestPending,
     authRobloxGetProfile,
     authRobloxGetAvatar,
     authRobloxGetIntent,
@@ -255,7 +256,12 @@ module.exports = () => {
                 robloxId,
                 token: verificationSession
             }).lean();
-            if(!activeGroupRequest(verification, robloxId)) {
+            if(!verification) {
+                throw new Error('The group verification session is invalid or expired.');
+            }
+            const openCloudRequestPending = await authRobloxIsJoinRequestPending(proxyString, ROBLOX_VERIFICATION_GROUP_ID, robloxId);
+            const requestDetected = openCloudRequestPending === true || activeGroupRequest(verification, robloxId);
+            if(!requestDetected) {
                 return res.status(200).json({
                     success: false,
                     pending: true,
