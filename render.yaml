@@ -41,8 +41,6 @@ services:
         value: 1w
       - key: BOT_KEY
         sync: false
-      - key: ROBLOX_GROUP_VERIFY_SECRET
-        sync: false
       - key: VITE_API_URL
         value: https://petstake.org
       - key: VITE_SOCKET_URL

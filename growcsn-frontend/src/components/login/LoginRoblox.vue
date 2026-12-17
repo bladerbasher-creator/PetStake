@@ -2,7 +2,7 @@
     <div class="login-roblox">
         <div class="roblox-heading">
             <h2>Verify with Roblox Group</h2>
-            <p>Request to join the group; when the verification bot detects the request, PetStake signs you in without accepting the request.</p>
+            <p>Request to join the group. Once the request is accepted, PetStake checks public membership and signs you in.</p>
         </div>
 
         <ol class="roblox-steps">
@@ -49,13 +49,13 @@
             </div>
 
             <h3>Request to join MIA | missing in action</h3>
-            <p class="roblox-info">Submit a join request. The verification bot should detect it and report it to PetStake without accepting the request.</p>
+            <p class="roblox-info">Submit a join request and wait for it to be accepted. PetStake will verify accepted group membership.</p>
             <a class="profile-link" v-bind:href="groupUrl" target="_blank" rel="noopener noreferrer">Open Roblox group</a>
 
             <div class="check-status" role="status" aria-live="polite">
                 <span class="status-spinner" v-bind:class="{ 'is-active': isChecking }" aria-hidden="true"></span>
                 <div>
-                    <strong>{{ isChecking ? 'Checking for join request...' : 'Waiting for join request...' }}</strong>
+                    <strong>{{ isChecking ? 'Checking group membership...' : 'Waiting for accepted membership...' }}</strong>
                     <span>{{ verificationStatus }}</span>
                 </div>
             </div>
@@ -80,12 +80,11 @@
                 displayName: '',
                 userAvatar: null,
                 robloxId: null,
-                verificationSession: null,
                 step: 1,
                 pollTimer: null,
                 checkInProgress: false,
                 isChecking: false,
-                verificationStatus: 'PetStake checks for the detected join request every 5 seconds.'
+                verificationStatus: 'PetStake checks accepted group membership every 5 seconds.'
             }
         },
         computed: {
@@ -101,7 +100,6 @@
             ...mapActions([
                 'notificationShow',
                 'authSendRobloxVerifyStart',
-                'authSendRobloxVerifyGroupStart',
                 'authSendRobloxVerifyGroup'
             ]),
             async startVerification() {
@@ -119,20 +117,7 @@
                     this.step = 2;
                 }
             },
-            async confirmAccount() {
-                if(this.authSendLoginLoading) {
-                    return;
-                }
-
-                const result = await this.authSendRobloxVerifyGroupStart({
-                    username: this.verifiedUsername,
-                    robloxId: this.robloxId
-                });
-                if(!result || result.success !== true || !result.verificationSession) {
-                    return;
-                }
-
-                this.verificationSession = result.verificationSession;
+            confirmAccount() {
                 this.step = 3;
                 this.pollTimer = setInterval(() => this.verifyGroup(), 5000);
                 this.verifyGroup();
@@ -147,13 +132,12 @@
                 try {
                     const result = await this.authSendRobloxVerifyGroup({
                         username: this.verifiedUsername,
-                        robloxId: this.robloxId,
-                        verificationSession: this.verificationSession
+                        robloxId: this.robloxId
                     });
                     if(result && result.success === true) {
                         this.stopPolling();
                     } else if(result && result.pending === true) {
-                        this.verificationStatus = 'No detected join request yet. Submit a join request; the bot should report it without accepting it.';
+                        this.verificationStatus = 'No accepted membership yet. Wait for the join request to be accepted.';
                     } else if(result === undefined) {
                         this.verificationStatus = 'Could not check right now. We will try again in 5 seconds.';
                     }
@@ -169,8 +153,7 @@
                 this.displayName = '';
                 this.userAvatar = null;
                 this.robloxId = null;
-                this.verificationSession = null;
-                this.verificationStatus = 'PetStake checks for the detected join request every 5 seconds.';
+                this.verificationStatus = 'PetStake checks accepted group membership every 5 seconds.';
                 this.step = 1;
             },
             stopPolling() {
