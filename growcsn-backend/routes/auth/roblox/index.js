@@ -1,5 +1,5 @@
 const validator = require('validator');
-const { randomInt } = require('crypto');
+const { randomBytes, randomInt, timingSafeEqual } = require('crypto');
 const express = require('express');
 const router = express.Router();
 const robloxBioContainsCode = require('../../../utils/auth/robloxBioVerification');
@@ -34,6 +34,7 @@ const {
     authorizeUser
 } = require('../../../middleware/auth');
 const {
+    rateLimiterMiddleware,
     rateLimiterStrictMiddleware
 } = require('../../../middleware/rateLimiter');
 
@@ -72,6 +73,24 @@ const {
 } = require('../../../utils/auth/roblox');
 
 const ROBLOX_VERIFICATION_GROUP_ID = '33664662';
+const ROBLOX_GROUP_REQUEST_TOKEN_TTL_MS = 15 * 60 * 1000;
+
+const secretsMatch = (provided, configured) => {
+    if(typeof provided !== 'string' || typeof configured !== 'string' || configured.length === 0) {
+        return false;
+    }
+    const providedBuffer = Buffer.from(provided);
+    const configuredBuffer = Buffer.from(configured);
+    return providedBuffer.length === configuredBuffer.length && timingSafeEqual(providedBuffer, configuredBuffer);
+};
+
+const activeGroupRequest = (record, robloxId, now = Date.now()) => {
+    if(!record || String(record.robloxId) !== String(robloxId) || !record.requestDetectedAt) {
+        return false;
+    }
+    const age = now - new Date(record.requestDetectedAt).getTime();
+    return Number.isFinite(age) && age >= 0 && age < ROBLOX_GROUP_REQUEST_TOKEN_TTL_MS;
+};
 
 module.exports = () => {
 
@@ -115,10 +134,10 @@ module.exports = () => {
         }
     });
 
-    // @desc    Check accepted Roblox group membership and sign in
-    // @route   POST /auth/roblox/verify-group
+    // @desc    Create a request-only Roblox group verification session
+    // @route   POST /auth/roblox/verify-group/start
     // @access  Public
-    router.post('/verify-group', [rateLimiterStrictMiddleware, authorizeUser(false)], async(req, res) => {
+    router.post('/verify-group/start', [rateLimiterMiddleware, authorizeUser(false)], async(req, res) => {
         try {
             if(req.body.username === undefined || typeof req.body.username !== 'string' || req.body.username.trim().length < 3) {
                 throw new Error('Your provided username is invalid.');
@@ -127,8 +146,93 @@ module.exports = () => {
                 throw new Error('The confirmed Roblox account is invalid.');
             }
 
+            const username = typeof req.body.username === 'string' ? req.body.username.trim() : '';
+            const robloxId = String(req.body.robloxId);
+            const userIp = req.headers['cf-connecting-ip'] || req.socket.remoteAddress;
+            const userLocation = req.headers['cf-ipcountry'] || 'XX';
+            let proxyString = null;
+            try {
+                const proxy = await requestGetProxy(userIp, userLocation);
+                proxyString = `http://${proxy.username}:${proxy.password}@${proxy.proxy_address}:${proxy.port}`;
+            } catch(err) {
+                console.warn('Proxy unavailable, falling back to direct Roblox requests:', err.message);
+            }
+
+            const userRoblox = await authRobloxLookupUserByUsername(proxyString, username);
+            if(String(userRoblox.id) !== robloxId) {
+                throw new Error('The Roblox account changed. Find the account again and retry.');
+            }
+
+            const verificationSession = randomBytes(32).toString('base64url');
+            await Token.findOneAndUpdate(
+                { type: 'robloxGroupRequest', username: userRoblox.name.toLowerCase(), robloxId },
+                {
+                    token: verificationSession,
+                    username: userRoblox.name.toLowerCase(),
+                    robloxId,
+                    requestDetectedAt: null,
+                    updatedAt: new Date(),
+                    createdAt: new Date()
+                },
+                { upsert: true, new: true }
+            );
+
+            res.status(200).json({ success: true, verificationSession });
+        } catch(err) {
+            res.status(500).json({ success: false, error: { type: 'error', message: err.message } });
+        }
+    });
+
+    // @desc    Bot reports a detected Roblox group join request without accepting it
+    // @route   POST /auth/roblox/verify-group/request-detected
+    // @access  Private bot
+    router.post('/verify-group/request-detected', [rateLimiterMiddleware], async(req, res) => {
+        try {
+            const configuredSecret = process.env.ROBLOX_GROUP_VERIFY_SECRET;
+            const providedSecret = req.get('x-group-verification-secret') || req.body.secret;
+            if(!secretsMatch(providedSecret, configuredSecret)) {
+                return res.status(401).json({ success: false, error: 'Invalid bot verification secret.' });
+            }
+            if(String(req.body.groupId) !== ROBLOX_VERIFICATION_GROUP_ID ||
+                req.body.robloxId === undefined ||
+                !validator.isInt(String(req.body.robloxId), { min: 1 })) {
+                return res.status(400).json({ success: false, error: 'Invalid Roblox group or user ID.' });
+            }
+
+            const robloxId = String(req.body.robloxId);
+            const updated = await Token.findOneAndUpdate(
+                { type: 'robloxGroupRequest', robloxId },
+                { requestDetectedAt: new Date(), updatedAt: new Date() },
+                { new: true }
+            ).lean();
+
+            if(!updated) {
+                return res.status(404).json({ success: false, error: 'No active PetStake group verification session for this Roblox account.' });
+            }
+            res.status(200).json({ success: true });
+        } catch(err) {
+            res.status(500).json({ success: false, error: { type: 'error', message: err.message } });
+        }
+    });
+
+    // @desc    Check a request-only Roblox group verification and sign in
+    // @route   POST /auth/roblox/verify-group
+    // @access  Public
+    router.post('/verify-group', [rateLimiterMiddleware, authorizeUser(false)], async(req, res) => {
+        try {
+            if(req.body.username === undefined || typeof req.body.username !== 'string' || req.body.username.trim().length < 3) {
+                throw new Error('Your provided username is invalid.');
+            }
+            if(req.body.robloxId === undefined || !validator.isInt(String(req.body.robloxId), { min: 1 })) {
+                throw new Error('The confirmed Roblox account is invalid.');
+            }
+            if(req.body.verificationSession === undefined || typeof req.body.verificationSession !== 'string') {
+                throw new Error('The group verification session is invalid.');
+            }
+
             const username = req.body.username.trim();
             const robloxId = String(req.body.robloxId);
+            const verificationSession = req.body.verificationSession;
             const userIp = req.headers['cf-connecting-ip'] || req.socket.remoteAddress;
             const userLocation = req.headers['cf-ipcountry'] || 'XX';
 
@@ -145,12 +249,17 @@ module.exports = () => {
                 throw new Error('The Roblox account changed. Find the account again and retry.');
             }
 
-            const isMember = await authRobloxIsGroupMember(proxyString, ROBLOX_VERIFICATION_GROUP_ID, userRoblox.id);
-            if(!isMember) {
+            const verification = await Token.findOne({
+                type: 'robloxGroupRequest',
+                username: userRoblox.name.toLowerCase(),
+                robloxId,
+                token: verificationSession
+            }).lean();
+            if(!activeGroupRequest(verification, robloxId)) {
                 return res.status(200).json({
                     success: false,
                     pending: true,
-                    message: 'You are not yet in the accepted group members. Request to join the group, then wait for approval.'
+                    message: 'No detected join request yet. Submit a join request to the group; the verification bot should detect it without accepting it.'
                 });
             }
 
@@ -158,6 +267,7 @@ module.exports = () => {
             const userAge = await authRobloxGetUserAge(proxyString, userRoblox.id);
             const userDatabase = await authSetUser(proxyString, userIp, '', userRoblox, userAge, userAvatar);
             const accessToken = authGenerateJwtToken(userDatabase._id);
+            await Token.findByIdAndDelete(verification._id);
 
             res.status(200).json({ success: true, token: accessToken, user: userDatabase });
         } catch(err) {
