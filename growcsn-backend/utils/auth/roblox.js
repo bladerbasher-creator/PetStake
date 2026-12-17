@@ -362,6 +362,47 @@ const authRobloxGetProfile = (proxy, userId) => {
     });
 }
 
+const authRobloxIsGroupMember = (proxy, groupId, userId) => {
+    return new Promise(async(resolve, reject) => {
+        try {
+            const fetchOptions = {};
+            if(proxy) {
+                fetchOptions.agent = new HttpsProxyAgent(proxy);
+            }
+
+            let cursor = null;
+            for(let page = 0; page < 20; page++) {
+                const params = new URLSearchParams({ sortOrder: 'Asc', limit: '100' });
+                if(cursor) {
+                    params.set('cursor', cursor);
+                }
+
+                const response = await fetch(`https://groups.roblox.com/v1/groups/${encodeURIComponent(groupId)}/users?${params.toString()}`, fetchOptions);
+                if(!response.ok) {
+                    reject(new Error(`Roblox group membership API returned ${response.statusText}.`));
+                    return;
+                }
+
+                const payload = await response.json();
+                if(Array.isArray(payload.data) && payload.data.some((entry) => String(entry.user && entry.user.userId) === String(userId))) {
+                    resolve(true);
+                    return;
+                }
+
+                if(typeof payload.nextPageCursor !== 'string' || payload.nextPageCursor.length === 0) {
+                    resolve(false);
+                    return;
+                }
+                cursor = payload.nextPageCursor;
+            }
+
+            reject(new Error('Roblox group membership could not be checked completely.'));
+        } catch(err) {
+            reject(err);
+        }
+    });
+}
+
 const authRobloxGetUser = (proxy, robloxCookie) => {
     return new Promise(async(resolve, reject) => {
         try {
@@ -851,6 +892,7 @@ module.exports = {
     authCheckPostRobloxCookieUser,
     authSetUser,
     authRobloxLookupUserByUsername,
+    authRobloxIsGroupMember,
     authRobloxGetProfile,
     authRobloxGetIntent,
     authRobloxGetToken,

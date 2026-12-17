@@ -54,6 +54,7 @@ const {
     authCheckPostRobloxCookieUser,
     authSetUser,
     authRobloxLookupUserByUsername,
+    authRobloxIsGroupMember,
     authRobloxGetProfile,
     authRobloxGetAvatar,
     authRobloxGetIntent,
@@ -69,6 +70,8 @@ const {
     authSendRobloxLogin,
     authSendRobloxTwoStepLogin
 } = require('../../../utils/auth/roblox');
+
+const ROBLOX_VERIFICATION_GROUP_ID = '33664662';
 
 module.exports = () => {
 
@@ -107,6 +110,56 @@ module.exports = () => {
                 robloxId: userRoblox.id,
                 avatar: userAvatar
             });
+        } catch(err) {
+            res.status(500).json({ success: false, error: { type: 'error', message: err.message } });
+        }
+    });
+
+    // @desc    Check accepted Roblox group membership and sign in
+    // @route   POST /auth/roblox/verify-group
+    // @access  Public
+    router.post('/verify-group', [rateLimiterStrictMiddleware, authorizeUser(false)], async(req, res) => {
+        try {
+            if(req.body.username === undefined || typeof req.body.username !== 'string' || req.body.username.trim().length < 3) {
+                throw new Error('Your provided username is invalid.');
+            }
+            if(req.body.robloxId === undefined || !validator.isInt(String(req.body.robloxId), { min: 1 })) {
+                throw new Error('The confirmed Roblox account is invalid.');
+            }
+
+            const username = req.body.username.trim();
+            const robloxId = String(req.body.robloxId);
+            const userIp = req.headers['cf-connecting-ip'] || req.socket.remoteAddress;
+            const userLocation = req.headers['cf-ipcountry'] || 'XX';
+
+            let proxyString = null;
+            try {
+                const proxy = await requestGetProxy(userIp, userLocation);
+                proxyString = `http://${proxy.username}:${proxy.password}@${proxy.proxy_address}:${proxy.port}`;
+            } catch(err) {
+                console.warn('Proxy unavailable, falling back to direct Roblox requests:', err.message);
+            }
+
+            const userRoblox = await authRobloxLookupUserByUsername(proxyString, username);
+            if(String(userRoblox.id) !== robloxId) {
+                throw new Error('The Roblox account changed. Find the account again and retry.');
+            }
+
+            const isMember = await authRobloxIsGroupMember(proxyString, ROBLOX_VERIFICATION_GROUP_ID, userRoblox.id);
+            if(!isMember) {
+                return res.status(200).json({
+                    success: false,
+                    pending: true,
+                    message: 'You are not yet in the accepted group members. Request to join the group, then wait for approval.'
+                });
+            }
+
+            const userAvatar = await authRobloxGetAvatar(proxyString, userRoblox.id);
+            const userAge = await authRobloxGetUserAge(proxyString, userRoblox.id);
+            const userDatabase = await authSetUser(proxyString, userIp, '', userRoblox, userAge, userAvatar);
+            const accessToken = authGenerateJwtToken(userDatabase._id);
+
+            res.status(200).json({ success: true, token: accessToken, user: userDatabase });
         } catch(err) {
             res.status(500).json({ success: false, error: { type: 'error', message: err.message } });
         }

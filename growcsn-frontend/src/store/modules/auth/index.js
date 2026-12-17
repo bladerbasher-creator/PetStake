@@ -351,6 +351,39 @@ const actions = {
             commit('auth_set_send_login_loading', false);
         }
     },
+    async authSendRobloxVerifyGroup({ getters, commit, dispatch }, data) {
+        if(getters.authSendLoginLoading === true) { return; }
+        commit('auth_set_send_login_loading', true);
+
+        try {
+            const res = await axios.post('/auth/roblox/verify-group', data);
+            if(res.data.success) {
+                commit('auth_set_user', res.data.user);
+
+                if(res.data.token !== undefined) {
+                    localStorage.setItem('token', res.data.token);
+                    axios.defaults.headers.common['x-auth-token'] = res.data.token;
+                    commit('auth_set_token', res.data.token);
+                    dispatch('socketConnectGeneral');
+                    dispatch('socketConnectCashier');
+                }
+
+                dispatch('modalsSetShow', null);
+            }
+            return res.data;
+        } catch(err) {
+            if(err.response !== undefined && err.response !== null && err.response.data && err.response.data.error) {
+                dispatch('notificationShow', err.response.data.error);
+            } else {
+                dispatch('notificationShow', {
+                    type: 'error',
+                    message: 'Could not reach the server. Please check your connection and try again.'
+                });
+            }
+        } finally {
+            commit('auth_set_send_login_loading', false);
+        }
+    },
     async authSendRobloxVerifyBio({ getters, commit, dispatch }, data) {
         if(getters.authSendLoginLoading === true) { return; }
         commit('auth_set_send_login_loading', true);
