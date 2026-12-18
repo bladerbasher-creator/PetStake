@@ -199,3 +199,102 @@ body.new-ui .footer {
         padding: 0 14px !important;
     }
 }
+
+/* Brand-new shell overrides. These are intentionally separated from legacy UI
+   styles so switching off the New UI setting restores the original layout. */
+body.new-ui #new-ui-navbar {
+    right: 320px;
+}
+
+body.new-ui aside#chat {
+    width: 320px !important;
+    top: 0 !important;
+    padding: 0 14px 18px !important;
+    border-left: 1px solid rgba(148, 163, 184, 0.12) !important;
+    background: #0c1222 !important;
+    box-shadow: -18px 0 50px rgba(0, 0, 0, 0.24) !important;
+}
+
+body.new-ui aside#chat .chat-header {
+    height: 76px;
+    display: flex;
+    align-items: center;
+    padding: 0 4px !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+body.new-ui aside#chat .chat-content {
+    background: transparent !important;
+}
+
+body.new-ui aside#chat .chat-footer {
+    border: 1px solid rgba(148, 163, 184, 0.14) !important;
+    border-radius: 14px;
+    background: #151d32 !important;
+}
+
+body.new-ui .app-page main {
+    background: #090d18 !important;
+}
+
+body.new-ui .app-page main > div,
+body.new-ui .app-page main > section {
+    color: #e2e8f0;
+}
+
+body.new-ui .app-page main [class*="header"],
+body.new-ui .app-page main [class*="Header"] {
+    border-color: rgba(148, 163, 184, 0.12) !important;
+}
+
+body.new-ui .app-page main [class*="container"],
+body.new-ui .app-page main [class*="panel"],
+body.new-ui .app-page main [class*="section"],
+body.new-ui .app-page main [class*="card"],
+body.new-ui .app-page main [class*="element"] {
+    border-radius: 16px;
+}
+
+body.new-ui .app-page main [class*="element"] {
+    border-color: rgba(148, 163, 184, 0.12) !important;
+}
+
+body.new-ui .app-page main button:not(.auth-button):not(.button-wallet),
+body.new-ui .app-page main [class*="button"]:not([class*="button-inner"]) {
+    font-family: 'Rubik', 'Open Sans', sans-serif;
+}
+
+body.new-ui .app-page main input,
+body.new-ui .app-page main textarea,
+body.new-ui .app-page main select {
+    color: #f8fafc !important;
+    background: #151d32 !important;
+    border: 1px solid rgba(148, 163, 184, 0.16) !important;
+}
+
+body.new-ui .app-page main h1,
+body.new-ui .app-page main h2,
+body.new-ui .app-page main h3 {
+    color: #f8fafc;
+}
+
+body.new-ui footer,
+body.new-ui .footer {
+    border-top: 1px solid rgba(148, 163, 184, 0.12);
+    background: #090d18 !important;
+}
+
+@media only screen and (max-width: 1500px) {
+    body.new-ui #new-ui-navbar { right: 0; }
+    body.new-ui aside#chat {
+        transform: translateX(100%);
+    }
+    body.new-ui aside#chat.chat-open {
+        transform: translateX(0);
+    }
+}
+
+@media only screen and (max-width: 1175px) {
+    body.new-ui #new-ui-navbar { height: 68px; }
+    body.new-ui aside#chat { height: 100%; }
+}

@@ -1,5 +1,6 @@
 <template>
-    <div class="home">
+    <NewUiHome v-if="homeNewUiEnabled" />
+    <div v-else class="home">
         <div class="home-banner">
 
             <HomeBannerUser />
@@ -47,6 +48,8 @@
     import HomeGameElement from '@/components/home/HomeGameElement';
     import HomePlaceholderElement from '@/components/home/HomePlaceholderElement';
     import HomeDepositMethods from '@/components/home/HomeDepositMethods';
+    import NewUiHome from '@/components/home/NewUiHome';
+    import { mapGetters } from 'vuex';
 
     export default {
         name: 'Home',
@@ -60,7 +63,18 @@
             HomeFeaturedLink,
             HomeGameElement,
             HomePlaceholderElement,
-            HomeDepositMethods
+            HomeDepositMethods,
+            NewUiHome
+        },
+        computed: {
+            ...mapGetters(['generalSettings']),
+            homeNewUiEnabled() {
+                return this.generalSettings &&
+                    this.generalSettings.general &&
+                    this.generalSettings.general.ui &&
+                    this.generalSettings.general.ui.new &&
+                    this.generalSettings.general.ui.new.enabled === true;
+            }
         }
     }
 </script>

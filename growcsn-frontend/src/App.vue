@@ -4,7 +4,8 @@
             <AppLoader v-if="generalSettings === null || (authToken !== null && authUser.user === null)" key="loading" />
             <div v-else-if="generalSettings.general.maintenance.enabled === false || (authUser.user !== null && authUser.user.rank === 'admin')" class="app-page" key="page">
                 <Chat />
-                <Navbar />
+                <NewUiNavbar v-if="appNewUiEnabled" />
+                <Navbar v-else />
                 <main v-bind:class="{ 'main-background': appHasBackground === true }" ref="mainContainer">
                     <transition name="slide-fade" mode="out-in">
                         <router-view />
@@ -25,6 +26,7 @@
     import AppLoader from '@/components/AppLoader';
     import AppMaintenance from '@/components/AppMaintenance';
     import Navbar from '@/components/navbar/Navbar';
+    import NewUiNavbar from '@/components/navbar/NewUiNavbar';
     import Chat from '@/components/chat/Chat';
     import Footer from '@/components/footer/Footer';
     import Modals from '@/components/modals/Modals';
@@ -35,6 +37,7 @@
             AppLoader,
             AppMaintenance,
             Navbar,
+            NewUiNavbar,
             Chat,
             Footer,
             Modals,
@@ -45,6 +48,13 @@
         },
         computed: {
             ...mapGetters(['socketGeneral', 'generalSettings', 'authToken', 'authUser']),
+            appNewUiEnabled() {
+                return this.generalSettings &&
+                    this.generalSettings.general &&
+                    this.generalSettings.general.ui &&
+                    this.generalSettings.general.ui.new &&
+                    this.generalSettings.general.ui.new.enabled === true;
+            },
             appGetRouteName() {
                 return this.$route.name;
             },
