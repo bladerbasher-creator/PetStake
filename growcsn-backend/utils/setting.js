@@ -12,6 +12,9 @@ const settingInitDatabase = async () => {
             settings = await Setting.create({
                 general: {
                     'maintenance.enabled': false,
+                    ui: {
+                        new: { enabled: false }
+                    },
                     'rain.enabled': false,
                     'rain.duration': 2,
                     'rain.durationSeconds': 120,
@@ -83,6 +86,16 @@ const settingInitDatabase = async () => {
         if(settings.chat.artificialUsers === undefined || settings.chat.artificialUsers === null) {
             settings.chat.artificialUsers = 0;
             await Setting.updateOne({ _id: settings._id }, { $set: { 'chat.artificialUsers': 0 } });
+        }
+        if(settings.general.ui === undefined || settings.general.ui.new === undefined || settings.general.ui.new.enabled === undefined) {
+            await Setting.updateOne({ _id: settings._id }, { $set: { 'general.ui.new.enabled': false } });
+            if(settings.general.ui === undefined) {
+                settings.general.ui = {};
+            }
+            if(settings.general.ui.new === undefined) {
+                settings.general.ui.new = {};
+            }
+            settings.general.ui.new.enabled = false;
         }
         if (settings.general.rain.duration === undefined || settings.general.rain.duration === null) {
             settings.general.rain.duration = 2;

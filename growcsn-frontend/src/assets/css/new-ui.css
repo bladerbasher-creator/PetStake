@@ -1,0 +1,201 @@
+body.new-ui {
+    background:
+        radial-gradient(circle at 12% 8%, rgba(79, 70, 229, 0.22), transparent 28rem),
+        radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.14), transparent 30rem),
+        #090d18 !important;
+    color: #eef2ff;
+    font-family: 'Rubik', 'Open Sans', sans-serif !important;
+}
+
+body.new-ui::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: linear-gradient(to bottom, black, transparent 75%);
+}
+
+body.new-ui #app,
+body.new-ui .app-page {
+    background: transparent;
+}
+
+body.new-ui .app-page main {
+    top: 76px !important;
+    right: 320px !important;
+    width: calc(100% - 320px) !important;
+    height: calc(100% - 76px) !important;
+    background: transparent !important;
+    scrollbar-width: thin;
+}
+
+body.new-ui nav#navbar {
+    width: calc(100% - 320px) !important;
+    height: 76px !important;
+    left: 0 !important;
+    padding: 0 28px !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    background: rgba(9, 13, 24, 0.86) !important;
+    backdrop-filter: blur(18px);
+}
+
+body.new-ui nav#navbar .navbar-left,
+body.new-ui nav#navbar .navbar-right {
+    width: auto !important;
+}
+
+body.new-ui nav#navbar .navbar-left a.link-logo img {
+    height: 58px !important;
+}
+
+body.new-ui nav#navbar a,
+body.new-ui nav#navbar button {
+    font-family: 'Rubik', 'Open Sans', sans-serif;
+}
+
+body.new-ui aside#chat {
+    width: 320px !important;
+    border-left: 1px solid rgba(148, 163, 184, 0.14);
+    background: rgba(12, 17, 31, 0.96) !important;
+    box-shadow: -24px 0 60px rgba(0, 0, 0, 0.22);
+}
+
+body.new-ui .home {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 34px 24px 70px !important;
+}
+
+body.new-ui .home .home-banner,
+body.new-ui .home .home-featured,
+body.new-ui .home .home-games {
+    width: 100% !important;
+}
+
+body.new-ui .home .home-featured,
+body.new-ui .home .home-games {
+    margin-top: 18px;
+    padding: 34px 0 44px !important;
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    border-radius: 24px;
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.62), rgba(15, 23, 42, 0.78)) !important;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.22);
+}
+
+body.new-ui .home .home-featured::before,
+body.new-ui .home .home-games::before,
+body.new-ui .home .home-games::after {
+    display: none;
+}
+
+body.new-ui .home .featured-title,
+body.new-ui .home .games-title {
+    position: static;
+    width: auto;
+    height: auto;
+    transform: none;
+    margin: 0 24px 22px;
+    justify-content: flex-start;
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    color: #94a3b8;
+}
+
+body.new-ui .home .featured-title::before,
+body.new-ui .home .games-title::before {
+    display: none;
+}
+
+body.new-ui .home .featured-content,
+body.new-ui .home .games-content {
+    gap: 14px;
+    padding: 0 24px;
+}
+
+body.new-ui .home [class*="game-element"],
+body.new-ui .home [class*="placeholder"] {
+    border: 1px solid rgba(148, 163, 184, 0.13);
+    border-radius: 18px;
+    overflow: hidden;
+    background: rgba(15, 23, 42, 0.82) !important;
+    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.18);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+
+body.new-ui .home [class*="game-element"]:hover,
+body.new-ui .home [class*="placeholder"]:hover {
+    transform: translateY(-5px);
+    border-color: rgba(129, 140, 248, 0.55);
+    box-shadow: 0 22px 45px rgba(0, 0, 0, 0.28);
+}
+
+body.new-ui .app-page main [class*="-section"],
+body.new-ui .app-page main [class*="-panel"],
+body.new-ui .app-page main [class*="-container"] {
+    border-radius: 18px;
+}
+
+body.new-ui .app-page main input,
+body.new-ui .app-page main textarea,
+body.new-ui .app-page main select {
+    color: #f8fafc;
+    background: rgba(15, 23, 42, 0.88) !important;
+    border: 1px solid rgba(148, 163, 184, 0.18) !important;
+    border-radius: 10px;
+}
+
+body.new-ui .app-page main button {
+    font-family: 'Rubik', 'Open Sans', sans-serif;
+}
+
+body.new-ui .app-page main [class*="settings-section"] {
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.68), rgba(15, 23, 42, 0.78)) !important;
+}
+
+body.new-ui footer,
+body.new-ui .footer {
+    border-top: 1px solid rgba(148, 163, 184, 0.12);
+    background: rgba(9, 13, 24, 0.78) !important;
+}
+
+@media only screen and (max-width: 1500px) {
+    body.new-ui .app-page main,
+    body.new-ui nav#navbar {
+        width: 100% !important;
+    }
+
+    body.new-ui aside#chat {
+        box-shadow: -24px 0 60px rgba(0, 0, 0, 0.35);
+    }
+}
+
+@media only screen and (max-width: 1175px) {
+    body.new-ui .app-page main {
+        top: 68px !important;
+        height: calc(100% - 68px) !important;
+    }
+
+    body.new-ui nav#navbar {
+        height: 68px !important;
+    }
+}
+
+@media only screen and (max-width: 700px) {
+    body.new-ui .home {
+        padding: 20px 12px 50px !important;
+    }
+
+    body.new-ui .home .featured-content,
+    body.new-ui .home .games-content {
+        padding: 0 12px;
+    }
+
+    body.new-ui nav#navbar {
+        padding: 0 14px !important;
+    }
+}

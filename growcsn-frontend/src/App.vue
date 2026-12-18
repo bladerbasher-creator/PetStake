@@ -60,6 +60,22 @@
             }
         },
         watch: {
+            generalSettings: {
+                handler(settings) {
+                    if(settings === null || settings === undefined) {
+                        return;
+                    }
+
+                    const newEnabled = settings.general &&
+                        settings.general.ui &&
+                        settings.general.ui.new &&
+                        settings.general.ui.new.enabled === true;
+
+                    document.body.classList.toggle('new-ui', newEnabled);
+                    document.body.classList.toggle('legacy-ui', !newEnabled);
+                },
+                immediate: true
+            },
             '$route': {
                 handler(to, from) {
                     if(this.$refs.mainContainer !== undefined) {
@@ -73,6 +89,9 @@
         },
         created() {
             this.socketConnectGeneral();
+        },
+        beforeDestroy() {
+            document.body.classList.remove('legacy-ui', 'new-ui');
         }
     }
 </script>

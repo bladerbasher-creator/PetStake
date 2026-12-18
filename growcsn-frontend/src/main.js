@@ -8,6 +8,7 @@ import router from './router';
 import store from './store';
 
 import '@/assets/css/global.css';
+import '@/assets/css/new-ui.css';
 
 Vue.use(VueMeta);
 

@@ -2,6 +2,7 @@
     <div class="admin-settings">
         <div class="settings-section">
             <div class="section-title">General</div>
+            <AdminSettingsToggle name="New UI" setting="general.ui.new.enabled" />
             <AdminSettingsToggle name="Maintenance" setting="general.maintenance.enabled" />
             <AdminSettingsToggle name="Rain" setting="general.rain.enabled" />
             <AdminSettingsToggle name="Leaderboard" setting="general.leaderboard.enabled" />

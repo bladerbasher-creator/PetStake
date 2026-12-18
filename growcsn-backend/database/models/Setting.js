@@ -3,6 +3,9 @@ const mongoose = require('mongoose');
 const settingSchema = new mongoose.Schema({
     general: {
         maintenance: { enabled: { type: Boolean } },
+        ui: {
+            new: { enabled: { type: Boolean, default: false } }
+        },
         rain: {
             enabled: { type: Boolean },
             duration: { type: Number, default: 2 },
